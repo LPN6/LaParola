@@ -14,11 +14,11 @@ Per ogni parola, c'&egrave; anche un elenco di tutte le forme grammaticali che a
 <p>Nella casella qui sotto, puoi cercare una parola in diversi modi:<br />
 1. scrivendo con le lettere greche; se digiti anche gli accenti trovare la parola esatta,
 ma puoi digitare le prime lettere senza gli accenti e il sito elencher&agrave; tutte le parole che iniziano con quelle lettere.<br />
-2. scrivendo con lettere latine; se corrispondono alla traslitterazione di esattamente una parola greca sar&agrave; visualizzata,
-altrimenti elencher&agrave; tutte le parole di cui la traslitterazione inizia con quelle lettere.
-Per &#951; (eta) puoi usare una di: &egrave;, &eacute;, &emacr;; per &#969; (omicron) puoi usare una di: &ograve;, &oacute;, &omacr;.
-Per &#950; (theta) 'th', &#966; (phi o fi) 'f', &#967; (chi) 'ch', &#968; (psi) 'ps'.
-&Egrave; necessario inserire una 'h' all'inizio di una parola che comincia con uno spirito aspro, tranne nel caso di rho con uno spirito (&#x1FE5;) che &egrave; traslitterato 'rh'. Tutti gli altri accenti non devono essere inclusi. 
+2. scrivendo con lettere latine; se corrispondenti alla traslitterazione esatta di una parola greca, essa sar&agrave; visualizzata;
+altrimenti saranno elencati tutte le parole la cui traslitterazione inizia con quelle lettere.
+Per &#951; (eta) puoi usare una di: &egrave;, &eacute;, &emacr;; per &#969; (omega) puoi usare una di: &ograve;, &oacute;, &omacr;.
+Per &#952; (theta) puoi usare 'th', &#966; (phi o fi) 'f', &#967; (chi) 'ch', &#968; (psi) 'ps'.
+&Egrave; necessario inserire una 'h' all'inizio di una parola che comincia con uno spirito aspro, tranne nel caso di rho con uno spirito (&#x1FE5;) che &egrave; traslitterato 'rh'. Tutti gli altri accenti non devono essere indicati. 
 <br />
 3. cliccare / toccare una delle lettere greche per elencare tutte le parole che iniziano con quella lettera.</p>
 <?

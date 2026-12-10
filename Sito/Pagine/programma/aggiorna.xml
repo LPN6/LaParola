@@ -514,7 +514,7 @@
 <nome>SBL Greek New Testament</nome>
 <nome language="it">SBL Nuovo Testamento greco</nome>
 <componente>SBL Greek New Testament</componente>
-<versione>7.20.0</versione>
+<versione>7.20.1</versione>
 <url>https://www.laparola.net/v7/SBL Greek New Testament.laparola.gz</url>
 <dimensione>917 Kb</dimensione>
 <tipo>Bibbia</tipo>
@@ -523,7 +523,7 @@
 <nome>SBL Greek New Testament transliterated</nome>
 <nome language="it">SBL Nuovo Testamento greco traslitterato</nome>
 <componente>SBL Greek New Testament transliterated</componente>
-<versione>7.20.0</versione>
+<versione>7.20.1</versione>
 <url>https://www.laparola.net/v7/SBL Greek New Testament transliterated.laparola.gz</url>
 <dimensione>803 Kb</dimensione>
 <tipo>Bibbia</tipo>
@@ -1920,7 +1920,7 @@
 <nome>Prayers</nome>
 <nome language="it">Preghiere</nome>
 <componente>Prayers</componente>
-<versione>7.01.0</versione>
+<versione>7.20.0</versione>
 <url>https://www.laparola.net/v7/Prayers.xml</url>
 <dimensione>3 Kb</dimensione>
 <tipo>segnalibro</tipo>

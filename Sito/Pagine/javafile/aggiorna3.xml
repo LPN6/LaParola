@@ -390,24 +390,24 @@ La Società Biblica Britannica e Forestiera; 1877</descrizione>
 </file>
 <file>
 <componente>SBL Greek New Testament</componente>
-<descrizione>Pubblicato da Logos Bible Software, Society of Biblical Literature (2010). Redatto da Michael W. Holmes. Vedi https://sblgnt.com/ per ulteriori informazioni.</descrizione>
-<versione>1.1.50</versione>
-<motivo>Alcune correzioni</motivo>
+<descrizione>Pubblicato da Logos Bible Software, Society of Biblical Literature (2010). Redatto da Michael W. Holmes.</descrizione>
+<versione>1.1.52</versione>
+<motivo>Alcune correzioni alle radici diverse</motivo>
 <url>https://www.laparola.net/javafile/sbl_greek_new_testament.lpj.lzma</url>
 <url2>https://www.laparola.net/javafile/sbl_greek_new_testament.zip</url2>
-<dimensione>720768</dimensione>
-<dimensione2>1029626</dimensione2>
+<dimensione>713165</dimensione>
+<dimensione2>1028842</dimensione2>
 <tipo>Bibbia</tipo>
 </file>
 <file>
 <componente>SBL Greek New Testament transliterated</componente>
-<descrizione>Pubblicato da Logos Bible Software, Society of Biblical Literature (2010). Redatto da Michael W. Holmes. Vedi https://sblgnt.com/ per ulteriori informazioni. Questo testo ha i caratteri latini invece di greci.</descrizione>
-<versione>1.1.50</versione>
-<motivo>Alcune correzioni</motivo>
+<descrizione>Pubblicato da Logos Bible Software, Society of Biblical Literature (2010). Redatto da Michael W. Holmes. Questo testo ha i caratteri latini invece di greci.</descrizione>
+<versione>1.1.52</versione>
+<motivo>Alcune correzioni alle radici diverse</motivo>
 <url>https://www.laparola.net/javafile/sbl_greek_new_testament_transliterated.lpj.lzma</url>
 <url2>https://www.laparola.net/javafile/sbl_greek_new_testament_transliterated.zip</url2>
-<dimensione>626036</dimensione>
-<dimensione2>826393</dimensione2>
+<dimensione>630052</dimensione>
+<dimensione2>827637</dimensione2>
 <tipo>Bibbia</tipo>
 </file>
 <file>

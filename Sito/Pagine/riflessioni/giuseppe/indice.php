@@ -8,4 +8,5 @@
 <li><?if ($n<>5) echo "<a href=\"giuseppe05.php\">";?>Colpiti dal senso di colpa (Genesi 42)<?if ($n<>5) echo "</a>";?></li>
 <li><?if ($n<>6) echo "<a href=\"giuseppe06.php\">";?>Prova e perdono (Genesi 43-44)<?if ($n<>6) echo "</a>";?></li>
 <li><?if ($n<>7) echo "<a href=\"giuseppe07.php\">";?>Discernere il proposito di Dio (Genesi 45-46)<?if ($n<>7) echo "</a>";?></li>
+<li><?if ($n<>8) echo "<a href=\"giuseppe08.php\">";?>Adempiere i propositi di Dio (Genesi 47-48)<?if ($n<>8) echo "</a>";?></li>
 </ol>

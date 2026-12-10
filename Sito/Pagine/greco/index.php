@@ -1027,8 +1027,10 @@ global $conn;
                if ($sSos!="")
                   echo $varianti!="x"?$sSos."<br />\n":"      $sSos\n      </alternative>\n";
                if ($row2["VarInVar"]>=200) {
-			     if ($varianti!="x")
-                   $sSos = "<i>$row2[4]</i><a href=\"".$row2["VarCommenti"]."\" target=\"_blank\">A Student's Guide to New Testament Textual Variants</a>";
+			     if ($varianti!="x") {
+                   $link = str_replace("bible.ovc.edu/tc/", "www.bterry.com/tc2/", $row2["VarCommenti"]);
+                   $sSos = "<i>$row2[4]</i><a href=\"".$link."\" target=\"_blank\">A Student's Guide to New Testament Textual Variants</a>";
+                 }
 				 else
 				   $sSos = "";
                }

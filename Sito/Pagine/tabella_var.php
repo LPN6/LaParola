@@ -58,6 +58,13 @@ if ($formato_rif=="xx")
   $formato_rif = isset($_REQUEST["formato_rif"])?$_REQUEST["formato_rif"]:"xx";
 if ($formato_rif=="xx")
   $formato_rif = isset($_COOKIE["formato_rif"])?$_COOKIE["formato_rif"]:"auto";
+  
+$formatiPermessi = ['auto', 'nn', 'dv', 'vp'];
+if (!is_string($formato_rif) ||
+    !in_array($formato_rif, $formatiPermessi, true)) {
+    $formato_rif = 'auto';
+}
+
 if ($formato_rif!="auto" && $formato_rif!="nn") {
   SetCookie("formato_rif", $formato_rif, time()+3600000);
   $parametri .= "&formato_rif=$formato_rif";
