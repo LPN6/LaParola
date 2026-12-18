@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="LaParola.DocumentViews.BraniParalleliDocumentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:controls="clr-namespace:LaParola"
+             xmlns:local="clr-namespace:LaParola.DocumentViews"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ROW 0: Passage Selector Toolbar -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button x:Name="BtnPrevPassage" Grid.Column="0" Width="32" Height="28" Margin="0,0,4,0" Click="BtnPrevPassage_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource BraniParalleliPrecedenteAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+                <iconPacks:PackIconMaterial Kind="ChevronLeft" Width="16" Height="16"/>
+            </Button>
+
+            <ComboBox x:Name="CbPassages" Grid.Column="1" MinHeight="28" VerticalContentAlignment="Center" SelectionChanged="CbPassages_SelectionChanged">
+                <ComboBox.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource BraniParalleliBraniAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </ComboBox.ToolTip>
+            </ComboBox>
+
+            <Button x:Name="BtnNextPassage" Grid.Column="2" Width="32" Height="28" Margin="4,0,16,0" Click="BtnNextPassage_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource BraniParalleliSuccessivoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+                <iconPacks:PackIconMaterial Kind="ChevronRight" Width="16" Height="16"/>
+            </Button>
+
+            <controls:HelpFlyout x:Name="HelpFlyoutControl" Grid.Column="3" Margin="0,0,0,0" HelpText="{DynamicResource BraniParalleliAiuto}" HelpClicked="HelpFlyout_OnHelpClicked"/>
+        </Grid>
+
+        <!-- ROW 1: Search & Version Selector -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,10" LastChildFill="False">
+            <!-- Left Group: Verse Search -->
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock x:Name="LblLookFor" Text="{DynamicResource BraniParalleliVersetto}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="TxtSearchRef" Width="160" MinHeight="28" VerticalContentAlignment="Center" KeyDown="TxtSearchRef_KeyDown" TextChanged="TxtSearchRef_TextChanged" Margin="0,0,6,0">
+                    <TextBox.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource BraniParalleliCercaRiferimentoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </TextBox.ToolTip>
+                </TextBox>
+                <Button x:Name="BtnSearch" MinHeight="28" Padding="10,0" IsEnabled="False" Click="BtnSearch_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="Magnify" Width="16" Height="16" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource BraniParalleliCerca}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource BraniParalleliCercaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+            </StackPanel>
+
+            <!-- Right Group: Bible Version Selector -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource BraniParalleliVersione}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <ComboBox x:Name="CbVersions" Width="220" MinHeight="28" VerticalContentAlignment="Center" SelectionChanged="CbVersions_SelectionChanged">
+                    <ComboBox.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource BraniParalleliVersioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </ComboBox.ToolTip>
+                </ComboBox>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- ROW 2: Dynamic Panes Container -->
+        <Border Grid.Row="2" BorderBrush="{DynamicResource SubtleBorderBrush}" BorderThickness="1" Background="{DynamicResource ControlBackgroundBrush}">
+            <Grid x:Name="PanesGrid"/>
+        </Border>
+    </Grid>
+</UserControl>

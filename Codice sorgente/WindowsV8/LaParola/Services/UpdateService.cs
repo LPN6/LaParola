@@ -137,7 +137,7 @@ namespace LaParola.Services
                     // Execute on UI thread
                     Application.Current.Dispatcher.Invoke(() =>
                     {
-                        MostraFinestraNonModaleAggiornamenti(aggiornamenti);
+                        MainWindow.ApriAggiungiTesti(aggiornamenti);
                     });
                 }
             }
@@ -145,73 +145,6 @@ namespace LaParola.Services
             {
                 System.Diagnostics.Debug.WriteLine($"[UpdateService] Background check error: {ex.Message}");
             }
-        }
-
-        private static void MostraFinestraNonModaleAggiornamenti(List<TextUpdateInfo> aggiornamenti)
-        {
-            MainWindow.ApriAggiungiTesti(aggiornamenti);
-/* TODO2 da cancellare
-            // Simple non-modal dialog window
-            Window dialog = new()
-            {
-                // TODO2 res
-                Title = (string)(Application.Current.TryFindResource("TitoloAggiornamentiTesti") ?? "Text Updates Available"),
-                Width = 420,
-                Height = 220,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Owner = owner,
-                ResizeMode = ResizeMode.NoResize,
-                ShowInTaskbar = false
-            };
-
-            var stack = new System.Windows.Controls.StackPanel { Margin = new Thickness(15) };
-            stack.Children.Add(new System.Windows.Controls.TextBlock
-            {
-                Text = string.Format(
-                    // TODO2 res
-                    (string)(Application.Current.TryFindResource("MessaggioAggiornamentiDisponibili") ?? "There are {0} updates available for your installed texts. Would you like to view and update them now?"),
-                    aggiornamenti.Count),
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 0, 0, 20)
-            });
-
-            var btnPanel = new System.Windows.Controls.StackPanel
-            {
-                Orientation = System.Windows.Controls.Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right
-            };
-
-            var btnSì = new System.Windows.Controls.Button
-            {
-                // TODO2 res
-                Content = (string)(Application.Current.TryFindResource("Si") ?? "Yes"),
-                Width = 80,
-                Margin = new Thickness(0, 0, 10, 0),
-                IsDefault = true
-            };
-            btnSì.Click += (s, e) =>
-            {
-                dialog.Close();
-                // Open AggiungiTesti view or trigger update process
-                MainWindow.ApriAggiungiTesti(aggiornamenti);
-            };
-
-            var btnNo = new System.Windows.Controls.Button
-            {
-                // TODO2 res
-                Content = (string)(Application.Current.TryFindResource("No") ?? "No"),
-                Width = 80,
-                IsCancel = true
-            };
-            btnNo.Click += (s, e) => dialog.Close();
-
-            btnPanel.Children.Add(btnSì);
-            btnPanel.Children.Add(btnNo);
-            stack.Children.Add(btnPanel);
-
-            dialog.Content = stack;
-            dialog.Show(); // Non-modal!
-*/
         }
 
         public static bool IsNuovaVersioneDisponibile(string versioneCorrente, string versioneNuova)

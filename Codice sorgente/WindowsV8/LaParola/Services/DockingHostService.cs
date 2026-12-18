@@ -1,7 +1,9 @@
 using AvalonDock;
+using AvalonDock.Core;
 using AvalonDock.Layout;
 using LaParola.DocumentViews;
 using LaParola.ToolViews;
+using LaParola.Utilities;
 using Microsoft.Win32;
 using System.Globalization;
 using System.IO;
@@ -16,11 +18,14 @@ public class DockingHostService
     private DockingManager? _dock;
     private LayoutDocumentPane? _docPane;
     private EditorDocumentView? _lastActiveEditor;
+    private ViewerDocumentView? _lastActiveViewer;
     private bool _isShuttingDown;
-    private Window? _ownerWindow;
+    private MainWindow? _ownerWindow;
 
     public bool HasActiveEditor =>
     GetActiveEditor() != null;
+    public bool HasActiveViewer =>
+    GetActiveViewer() != null;
     public bool HasClosableContent =>
     GetActiveLayoutContent() != null;
 
@@ -30,10 +35,11 @@ public class DockingHostService
         _docPane = docPane;
         _dock.ActiveContentChanged += Dock_ActiveContentChanged;
         _dock.DocumentClosing += Dock_DocumentClosing;
-        _ownerWindow = owner;
+        _ownerWindow = owner as MainWindow;
     }
 
     public event EventHandler? ActiveEditorChanged;
+    public event EventHandler? ActiveViewerChanged;
     public event EventHandler? ActiveWindowChanged;
 
     public EditorDocumentView? GetActiveEditor()
@@ -41,19 +47,73 @@ public class DockingHostService
         return _lastActiveEditor;
     }
 
+    public ViewerDocumentView? GetActiveViewer()
+    {
+        return _lastActiveViewer;
+    }
+
+    public LayoutDocument? GetLayoutDocument(object content)
+    {
+        if (content is null || _dock is null|| _dock.Layout is null)
+            return null;
+
+        return _dock.Layout
+            .Descendents()
+            .OfType<LayoutDocument>()
+            .FirstOrDefault(d => ReferenceEquals(d.Content, content));
+    }
+
+    public void ActivateDocument(object content)
+    {
+        if (content is null || _dock is null || _dock.Layout is null)
+            return;
+
+        LayoutDocument? doc = _dock.Layout
+            .Descendents()
+            .OfType<LayoutDocument>()
+            .FirstOrDefault(d => ReferenceEquals(d.Content, content));
+
+        if (doc is null)
+            return;
+
+        doc.IsSelected = true;
+        doc.IsActive = true;
+
+        /*
+        if (content is IInputElement element)
+        {
+            Application.Current?.Dispatcher.BeginInvoke(
+                () => element.Focus(),
+                DispatcherPriority.Input);
+        }
+        */
+    }
+
     private void Dock_ActiveContentChanged(object? sender, EventArgs e)
     {
         EditorDocumentView? previous = _lastActiveEditor;
+        ViewerDocumentView? previousViewer = _lastActiveViewer;
 
         if (_dock?.Layout?.ActiveContent?.Content is EditorDocumentView editor)
         {
             _lastActiveEditor = editor;
         }
 
+        if (_dock?.Layout?.ActiveContent?.Content is ViewerDocumentView viewer)
+        {
+            _lastActiveViewer = viewer;
+        }
+
         // Fire event ONLY if remembered editor changed
         if (!ReferenceEquals(previous, _lastActiveEditor))
         {
             ActiveEditorChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Fire event ONLY if remembered viewer changed
+        if (!ReferenceEquals(previousViewer, _lastActiveViewer))
+        {
+            ActiveViewerChanged?.Invoke(this, EventArgs.Empty);
         }
 
         ActiveWindowChanged?.Invoke(this, EventArgs.Empty);
@@ -167,10 +227,20 @@ public class DockingHostService
                 v = new BraniSimiliToolView();
                 titolo = (string)(System.Windows.Application.Current.TryFindResource("BraniSimiliTitolo") ?? "Similar Passages");
             }
+            else if (contentId == "tool.informazioni")
+            {
+                v = new InformazioniToolView();
+                titolo = (string)(System.Windows.Application.Current.TryFindResource("RaccogliInformazioniTitolo") ?? "Collect Information");
+            }
             else if (contentId == "tool.converter")
             {
                 v = new ConverterToolView();
                 titolo = (string)(System.Windows.Application.Current.TryFindResource("MisureTitolo") ?? "Measures Converter"); ;
+            }
+            else if (contentId == "tool.segnalibri")
+            {
+                v = new SegnalibriToolView();
+                titolo = (string)(System.Windows.Application.Current.TryFindResource("SegnalibriModificaTitolo") ?? "Bookmarks");
             }
             /* vecchio stile, nel panello a sinistra
             else if (contentId == "tool.library")
@@ -212,8 +282,12 @@ public class DockingHostService
                 anchorable.Title = (string)(System.Windows.Application.Current.TryFindResource("CreaChiaveTitolo") ?? "Create Concordance");
             else if (contentId == "tool.branisimili")
                 anchorable.Title = (string)(System.Windows.Application.Current.TryFindResource("BraniSimiliTitolo") ?? "Similar Passages");
+            else if (contentId == "tool.informazioni")
+                anchorable.Title = (string)(System.Windows.Application.Current.TryFindResource("RaccogliInformazioniTitolo") ?? "Collect Information");
             else if (contentId == "tool.converter")
                 anchorable.Title = (string)(System.Windows.Application.Current.TryFindResource("MisureTitolo") ?? "Measures Converter");
+            else if (contentId == "tool.segnalibri")
+                anchorable.Title = (string)(System.Windows.Application.Current.TryFindResource("SegnalibriModificaTitolo") ?? "Bookmarks");
             else
                 anchorable.Title = contentId; // non dovrebbe succedere
             anchorable.IsVisible = true;
@@ -235,7 +309,6 @@ public class DockingHostService
             {
                 "tool.options" => new OptionsToolView(),
                 "tool.library" => new LibraryToolView(),
-                "tool.riferimenti" => new ReferenceSearchToolView(),
                 _ => null
             };
             // Refresh title and focus
@@ -264,7 +337,7 @@ public class DockingHostService
         {
             // Instantiate the options view and title
             OptionsToolView v = new();
-            string titolo = (string)(System.Windows.Application.Current.TryFindResource("OpzioniTitolo") ?? "Options");
+            string titolo = (string)(Application.Current.TryFindResource("OpzioniTitolo") ?? "Options");
 
             // Wrap it inside a LayoutDocument instead of a LayoutAnchorable
             layoutDoc = new()
@@ -277,18 +350,7 @@ public class DockingHostService
         else if (contentId == "tool.library")
         {
             LibraryToolView v = new();
-            string titolo = (string)(System.Windows.Application.Current.TryFindResource("BibliotecaTitolo") ?? "Library");
-            layoutDoc = new()
-            {
-                Title = titolo,
-                ContentId = contentId,
-                Content = v
-            };
-        }
-        else if (contentId == "tool.riferimenti")
-        {
-            ReferenceSearchToolView v = new();
-            string titolo = (string)(System.Windows.Application.Current.TryFindResource("RiferimentiTitolo") ?? "Reference Search");
+            string titolo = (string)(Application.Current.TryFindResource("BibliotecaTitolo") ?? "Library");
             layoutDoc = new()
             {
                 Title = titolo,
@@ -300,7 +362,7 @@ public class DockingHostService
         {
             // Instantiate the view and title
             AggiungiTesti v = new();
-            string titolo = (string)(System.Windows.Application.Current.TryFindResource("AggiungiTestiTitolo") ?? "Add Texts");
+            string titolo = (string)(Application.Current.TryFindResource("AggiungiTestiTitolo") ?? "Add Texts");
             // Wrap it inside a LayoutDocument instead of a LayoutAnchorable
             layoutDoc = new()
             {
@@ -315,6 +377,43 @@ public class DockingHostService
         docPane.Children.Add(layoutDoc);
         layoutDoc.IsSelected = true;
         layoutDoc.IsActive = true;
+    }
+
+    public void OpenBraniParalleliDocument(InfoBraniParalleli? infoBraniParalleli, int nBranoParallelo = -1)
+    {
+        if (infoBraniParalleli == null)
+            return;
+
+        LayoutDocumentPane? docPane = _dock?.Layout?.Descendents()
+            .OfType<LayoutDocumentPane>()
+            .FirstOrDefault();
+
+        if (docPane == null)
+            return;
+
+        BraniParalleliDocumentView view = new(infoBraniParalleli, nBranoParallelo)
+        {
+            Visibility = Visibility.Collapsed
+        };
+
+        LayoutDocument layoutDoc = new()
+        {
+            Title = infoBraniParalleli.nome,
+            ContentId = "tool.braniparalleli",
+            Content = view
+        };
+
+        view.ParentDocument = layoutDoc;
+        docPane.Children.Add(layoutDoc);
+        view.Visibility = Visibility.Visible;
+
+        Application.Current.Dispatcher.BeginInvoke(
+              DispatcherPriority.Loaded,
+            () =>
+            {
+                layoutDoc.IsSelected = true;
+                layoutDoc.IsActive = true;
+            });
     }
 
     public EditorDocumentView? OpenEditorDocument(FlowDocument? doc = null, string titolo = "", string versione = "")
@@ -487,7 +586,7 @@ public class DockingHostService
             // Tutta la logica di business e i messaggi a schermo rimangono qui nel container
             if (MainWindow.Testi.VersioneEsiste(collezione))
             {
-                await MainWindow.ApriNotaInEditor(linkNome, collezione);
+                await MainWindow.ApriNotaInEditorAsync(linkNome, collezione);
             }
             else
             {
@@ -553,6 +652,17 @@ public class DockingHostService
             }
 
             document.Close();
+            return;
+        }
+
+        if (content is LayoutDocument layoutDoc && layoutDoc.Content is ViewerDocumentView viewer)
+        {
+            if (viewer == _lastActiveViewer)
+            {
+                _lastActiveViewer = null;
+                ActiveViewerChanged?.Invoke(this, EventArgs.Empty);
+            }
+            layoutDoc.Close();
             return;
         }
     }

@@ -1,5 +1,5 @@
 ﻿using LaParola.Dialogs;
-using LaParola.Services;
+using LaParola.Utilities;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -407,7 +407,7 @@ namespace LaParola
         private async void Editor_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
         {
             e.Handled = true;
-            string uri = e.Uri.OriginalString;
+            string uri = Funzioni.DecodeRtfEscapes(e.Uri.OriginalString);
 
             // CASE 1: Bible Reference
             if (uri.StartsWith("bibbia:"))

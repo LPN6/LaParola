@@ -81,6 +81,8 @@ public class AppSettings
     public string DizionarioEbraico { get; set; } = "";
     public string DizionarioLatino { get; set; } = "";
 
+    public string SegnalibriVeloci { get; set; } = "|||||||||";
+
     public LibraryToolState LibraryState { get; set; } = new LibraryToolState();
 
     public string RicercaTestoSelezionato { get; set; } = "";
@@ -89,6 +91,7 @@ public class AppSettings
     public List<string> MostraVersioniTutte { get; set; } = [];
     public List<string> MostraVersioniSelezionate { get; set; } = [];
     public bool MostraAlternare { get; set; } = false;
+    public bool MostraDefinizioni { get; set; } = false;
 
     public string CreaChiaveVersioneSelezionata { get; set; } = "";
     public int CreaChiaveNumeroMinimo { get; set; } = 1;
@@ -103,13 +106,12 @@ public class AppSettings
     public int BraniSimiliNumero { get; set; } = 10;
     public TipoBrani BraniSimiliVersetti { get; set; } = TipoBrani.Versetti;
 
+    public string BraniParalleliBibbia { get; set; } = "";
+
     public string EsportaBibliotecaInformazioni { get; set; } = "-";
     public int EsportaBibliotecaOrdine { get; set; } = 0;
     public int EsportaBibliotecaFormato { get; set; } = 0;
     public string EsportaBibliotecaCartella { get; set; } = "";
-
-    // Reference search
-    public bool ReferenceSearchTocVisible { get; set; } = true;
 
     public HashSet<string> TestiNascosti { get; set; } = [];
 }

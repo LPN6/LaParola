@@ -9,16 +9,12 @@
     <sys:String x:Key="PulsanteSi">Yes</sys:String>
     <sys:String x:Key="PulsanteNo">No</sys:String>
     <sys:String x:Key="PulsanteAnnulla">Cancel</sys:String>
+    <sys:String x:Key="Conferma">Confirm</sys:String>
+    <sys:String x:Key="ScorciatoiaCtrlShift">Ctrl+Shift+</sys:String>
 
     <sys:String x:Key="MenuFile">_File</sys:String>
     <sys:String x:Key="MenuModifica">_Edit</sys:String>
     <sys:String x:Key="MenuVisualizza">_View</sys:String>
-    <sys:String x:Key="MenuVisualizzaBibbia">_Bible</sys:String>
-    <sys:String x:Key="MenuVisualizzaCommentario">_Commentary</sys:String>
-    <sys:String x:Key="MenuVisualizzaDizionario">_Dictionary</sys:String>
-    <sys:String x:Key="MenuVisualizzaLibro">_Book</sys:String>
-    <sys:String x:Key="MenuVisualizzaZoom">_Zoom</sys:String>
-    <sys:String x:Key="MenuVisualizzaImmagine">_Image...</sys:String>
     <sys:String x:Key="MenuStrumenti">_Tools</sys:String>
     <sys:String x:Key="MenuAiuto">_Help</sys:String>
 
@@ -48,11 +44,31 @@
     <sys:String x:Key="MenuSostituisci">R_eplace...</sys:String>
     <sys:String x:Key="MenuSostituisciProssima">Replace Ne_xt</sys:String>
 
+    <sys:String x:Key="MenuVisualizzaBibbia">_Bible</sys:String>
+    <sys:String x:Key="MenuVisualizzaCommentario">_Commentary</sys:String>
+    <sys:String x:Key="MenuVisualizzaDizionario">_Dictionary</sys:String>
+    <sys:String x:Key="MenuVisualizzaLibro">_Book</sys:String>
+    <sys:String x:Key="MenuVisualizzaZoom">_Zoom</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibro">Boo_kmarks</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroVaiVeloce">_Go to Quick Bookmark</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroImpostaVeloce">_Set Quick Bookmark</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoli">_Chapters</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliAT1">OT: _Historical</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliAT2">OT: _Writings and Prophets</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliNT">_New Testament</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroModifica">_Modify...</sys:String>
+    <sys:String x:Key="MenuVisualizzaImmagine">_Image...</sys:String>
+
+    <sys:String x:Key="MenuVisualizzaSegnalibroVeloceNuovo">Type the reference of the new bookmark:</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroVeloceNuovoTitolo">Set Quick Bookmark</sys:String>
+
     <sys:String x:Key="MenuBiblioteca">_Library</sys:String>
     <sys:String x:Key="MenuRicerca">_Search</sys:String>
     <sys:String x:Key="MenuTextGenerator">Show _Passage</sys:String>
     <sys:String x:Key="MenuCreaChiave">Create _Concordance</sys:String>
     <sys:String x:Key="MenuBraniSimili">Similar Passa_ges</sys:String>
+    <sys:String x:Key="MenuRaccogliInformazioni">Collect _Information</sys:String>
+    <sys:String x:Key="MenuParalleli">P_arallel Passages</sys:String>
     <sys:String x:Key="MenuConverter">_Measures Converter</sys:String>
     <sys:String x:Key="MenuRiferimenti">_Reference Search</sys:String>
     <sys:String x:Key="RiferimentiTitolo">Reference Search</sys:String>
@@ -142,6 +158,39 @@
     <sys:String x:Key="FileLabel">File:</sys:String>
     <sys:String x:Key="FileUnsaved">(unsaved)</sys:String>
     <sys:String x:Key="FileNone">(none)</sys:String>
+
+    <sys:String x:Key="SegnalibriModificaTitolo">Modify Bookmarks</sys:String>
+    <sys:String x:Key="SegnalibriModificaTitoloPerAiuto">Bookmarks</sys:String>
+    <sys:String x:Key="SegnalibriModificaAiuto">You can modify the existing bookmarks, create new ones, and double click an item to view it. Hover the mouse over the buttons for an explanation of the other operations. Changes are not saved to disk until the 'Save Branch' button is clicked while a set of bookmarks is selected.</sys:String>
+    <sys:String x:Key="SegnalibriModificaDescrizione">Description:</sys:String>
+    <sys:String x:Key="SegnalibriModificaRiferimento">Reference:</sys:String>
+    <sys:String x:Key="SegnalibriModificaDescRifAiuto">A description of the group of bookmarks or the Bible reference of the bookmark. It can be modified, but you need to click 'Save Branch' to permanently save the changes.</sys:String>
+    <sys:String x:Key="SegnalibriModificaApri">Open</sys:String>
+    <sys:String x:Key="SegnalibriModificaApriAiuto">Open the text of the Bible at the first verse of the selected bookmark in the Viewer window.</sys:String>
+    <sys:String x:Key="SegnalibriModificaMostra">Show</sys:String>
+    <sys:String x:Key="SegnalibriModificaMostraAiuto">Show the contents of the selected bookmark in the Editor window.</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungi">Add</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungiAiuto">Add a new group if a group name is selected; add a new bookmark if a bookmark is selected.</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungiNuovo">New</sys:String>
+    <sys:String x:Key="SegnalibriModificaModifica">Modify</sys:String>
+    <sys:String x:Key="SegnalibriModificaModificaAiuto">Allows you to modify the title of the selected bookmark.</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancella">Delete</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancellaAiuto">Delete the selected bookmark.</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancellaConferma">Are you sure you want to delete these bookmarks?</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaRamo">Save Branch</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaRamoAiuto">Save the whole group of the selected bookmark to disk.</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaConferma">Do you want to overwrite the existing file of bookmarks?</sys:String>
+    <sys:String x:Key="SegnalibriModificaImporta">Import...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaAiuto">Import a group of bookmarks from all the Bible references in a file, on an Internet page, or in the clipboard.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaFile">from a file...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaFileFiltro">All files (*.*)|*.*</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternet">from the Internet...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetDomanda">Enter the page address (URL):</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetTitolo">Import from Internet</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetUrlNonValido">The entered address (URL) is not valid.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaClipboard">from the clipboard...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaNoRiferimento">No Bible reference was found.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaNome">Imported Bookmarks</sys:String>
 
     <sys:String x:Key="ImmagineTitolo">Image</sys:String>
     <sys:String x:Key="ImmagineAiuto">This window displays an image. If the image was created for the program, it may have hyperlinks: when the mouse is over a link, the cursor changes shape and the title of the note is displayed at the bottom of the window, and a click opens the note. A right click with the mouse on the image can change the zoom level of the image.</sys:String>
@@ -341,6 +390,13 @@
     <sys:String x:Key="AggiungiTestiInstallazioneInstallazioneCompletata">Installation of {0} completed</sys:String>
     <sys:String x:Key="AggiungiTestiInstallazioneErrore">Error downloading {0}, text not installed</sys:String>
     <sys:String x:Key="AggiungiTestiInstallazioneCompletato">Downloading and installing completed</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoBibbia">Bible</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoCommentario">Commentary</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoDizionario">Dictionary</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoLibro">Book</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoParallelo">Parallel Passages</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoSegnalibro">Bookmarks</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoLettura">Daily Readings</sys:String>
 
     <sys:String x:Key="OpzioniTitolo">Options</sys:String>
     <sys:String x:Key="OpzioniAiuto">Choose the app settings, which are applied immediately. Hover over a setting for more information. Click a title on the left side to jump immediately to that section.</sys:String>
@@ -493,14 +549,18 @@
     <sys:String x:Key="RicercaAggiungiRadice">Add Root</sys:String>
     <sys:String x:Key="RicercaVersione">Text to Search:</sys:String>
     <sys:String x:Key="RicercaTestiAiuto">Select the text that you want to search in.</sys:String>
+    <sys:String x:Key="RicercaSalvaInSegnalibri">Save in bookmarks</sys:String>
+    <sys:String x:Key="RicercaSalvaInSegnalibriAiuto">As well as showing the text, the references of the verses that contain the search expression will be saved in a new group of bookmarks.</sys:String>
     <sys:String x:Key="RicercaRicerca">Search</sys:String>
     <sys:String x:Key="RicercaErroreParentesi">The parentheses in the search expression are not balanced.</sys:String>
     <sys:String x:Key="RicercaErroreParentesiQuadrate">The square brackets in the search expression are not balanced.</sys:String>
     <sys:String x:Key="RicercaErroreSintasi">The syntax of the search expression is incorrect at about character number {0}.</sys:String>
     <sys:String x:Key="RicercaBranoTitolo">Range to Search in:</sys:String>
-    <sys:String x:Key="RicercaBranoAiuto">Choose the part of the Bible you want to search in: all of the Bible, one of the preset sections of the Bible, or any part of the Bible typing in the reference of the passage.</sys:String>
+    <sys:String x:Key="RicercaBranoAiuto">Choose the part of the Bible you want to search in: all of the Bible, one of the preset sections of the Bible, the passages in a group of bookmarks, or any part of the Bible typing in the reference of the passage.</sys:String>
     <sys:String x:Key="RicercaBranoSezione">Section:</sys:String>
+    <sys:String x:Key="RicercaBranoSezioneAiuto">Choose 'All the Bible' or one of the major sections of the Bible, to search only there.</sys:String>
     <sys:String x:Key="RicercaBranoBrano">Passage:</sys:String>
+    <sys:String x:Key="RicercaBranoBranoAiuto">Type the Bible reference of any passage or passages, to search only in those passages.</sys:String>
     <sys:String x:Key="RicercaBranoTutta">All</sys:String>
     <sys:String x:Key="RicercaBranoAT">Old Testament</sys:String>
     <sys:String x:Key="RicercaBranoNT">New Testament</sys:String>
@@ -513,9 +573,20 @@
     <sys:String x:Key="RicercaBranoLettere">Letters</sys:String>
     <sys:String x:Key="RicercaBranoLetterePaolo">Letters of Paul</sys:String>
     <sys:String x:Key="RicercaBranoLettereAltri">Letters of Others</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibri">Bookmarks:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriAiuto">Choose one of the installed groups of bookmarks to search in.</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoAiuto">Create a new group of bookmarks to search in.</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoName">Type the name of the new bookmark:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoTitolo">New Bookmark</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoRiferimento">Type the Bible reference of the new bookmark:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoRiferimentoNonValido">The entered Bible reference is not valid.</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroSegnalibro">Bookmark</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroRicerca">Search</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroDescrizione1">Search results for</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroDescrizione2">in</sys:String>
 
     <sys:String x:Key="MostraTitolo">Show Passage</sys:String>
-    <sys:String x:Key="MostraAiuto">Type the reference of the passage you want to display and choose the Bible translation(s) and/or commentaries you want to read. "Alternate Texts" shows one verse at a time in the different texts that are chosen. The text is opened in an editor window, where it can be modified, copied, or saved.</sys:String>
+    <sys:String x:Key="MostraAiuto">Type the reference of the passage you want to display and choose the Bible translation(s) and/or commentaries you want to read. "Alternate Texts" shows one verse at a time in the different texts that are chosen. The text is opened in an editor window, where it can be modified, copied, or saved. "Also Definitions" shows in a second window of the editor the definitions of the words in the first selected text, according to the dictionary of the language of that text.</sys:String>
     <sys:String x:Key="MostraRiferimento">Verses to Display:</sys:String>
     <sys:String x:Key="MostraRiferimentoAiuto">Type here the reference of the passage you want to view, for example Gen 1:1-2, 1P 3:16. The app understands many different formats for the references.</sys:String>
     <sys:String x:Key="MostraTesti">Texts to Show:</sys:String>
@@ -524,9 +595,15 @@
     <sys:String x:Key="MostraDeseleziona">Unselect All</sys:String>
     <sys:String x:Key="MostraAlterna">Alternate Texts</sys:String>
     <sys:String x:Key="MostraAlternaAiuto">Show the passage one verse at a time, and for every verse all of the selected texts are shown. Can be slow for long passages.</sys:String>
+    <sys:String x:Key="MostraDefinizioni">Also Definitions</sys:String>
+    <sys:String x:Key="MostraDefinizioniAiuto">Show also the definitions from the current dictionary of the words in the passage in the first selected text.</sys:String>
     <sys:String x:Key="MostraMostra">Show Passage</sys:String>
     <sys:String x:Key="MostraProgressoMessaggio">Generating text...</sys:String>
     <sys:String x:Key="MostraProgressoFinito">Text created</sys:String>
+
+    <sys:String x:Key="DefinizioniCreazione">Finding the definitions</sys:String>
+    <sys:String x:Key="DefinizioniCreata">Definitions found</sys:String>
+    <sys:String x:Key="DefinizioniTitolo">Definitions of</sys:String>
 
     <sys:String x:Key="CreaChiaveTitolo">Create Concordance</sys:String>
     <sys:String x:Key="CreaChiaveAiuto">A concordance is a list of the words in a text. Select the text you want of which you want to create the concordance, and then the other options. Hover the mouse over a part of the window for more information on the options.</sys:String>
@@ -551,6 +628,7 @@
     <sys:String x:Key="CreaChiaveEscludiRadiciAiuto">If the box is ticked, no word with these roots will be listed. (* indicates the most common words.)</sys:String>
     <sys:String x:Key="CreaChiaveCreaChiave">Create Concordance</sys:String>
     <sys:String x:Key="CreaChiaveCreazione">Creating the concordance...</sys:String>
+    <sys:String x:Key="CreaChiaveCreata">Concordance created</sys:String>
     <sys:String x:Key="CreaChiaveChiaveTitolo">Concordance of</sys:String>
 
     <sys:String x:Key="BraniSimiliTitolo">Similar Passages</sys:String>
@@ -567,6 +645,41 @@
     <sys:String x:Key="BraniSimiliCreazione">Calculating the similar passages...</sys:String>
     <sys:String x:Key="BraniSimiliRisultatoTitolo">Similar passages to</sys:String>
 
+    <sys:String x:Key="RaccogliInformazioniTitolo">Collect Information</sys:String>
+    <sys:String x:Key="RaccogliInformazioniAiuto">Type a word or Bible reference and click the "Search" button, and the information about them in the installed texts will be displayed.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniEtichetta">Word or Bible Reference:</sys:String>
+    <sys:String x:Key="RaccogliInformazioniEtichettaAiuto">Type here the word or Bible reference (that ends with a digit) of which you want to collect and show information.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniRiferimentoNonValido">Bible reference not recognised. See "How can I type a reference" in the Help.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCerca">Search</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCercaAiuto">After have typed a word or Bible reference, click here to search for it.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniElencoAiuto">After having search for a word or reference, double click a title to open the list for that type; click a subbranch to view the information.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniBibbia">Bible</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCommentario">Commentary</sys:String>
+    <sys:String x:Key="RaccogliInformazioniChiave">Concordance</sys:String>
+    <sys:String x:Key="RaccogliInformazioniSimili">Similar Verses</sys:String>
+    <sys:String x:Key="RaccogliInformazioniDefinizioni">Definitions</sys:String>
+    <sys:String x:Key="RaccogliInformazioniRiferimenti">References</sys:String>
+    <sys:String x:Key="RaccogliInformazioniBraniParalleli">Parallel Passages</sys:String>
+    <sys:String x:Key="RaccogliInformazioniNota">Note</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCollezione">Collection of notes</sys:String>
+    <sys:String x:Key="RaccogliInformazioniImmagine">Image</sys:String>
+    <sys:String x:Key="RaccogliInformazioniSegnalibro">Bookmark</sys:String>
+    <sys:String x:Key="RaccogliInformazioniNessunaInformazione">No information was found about this word or words.</sys:String>
+
+    <sys:String x:Key="BraniParalleliTitolo">Parallel Passages</sys:String>
+    <sys:String x:Key="BraniParalleliAiuto">This window shows the parallel passages of a biblical passage. You can select a passage from the list on the left or type and search for a verse reference. When a text is displayed, you can also choose the previous or next passage in that biblical book.</sys:String>
+    <sys:String x:Key="BraniParalleliPrecedenteAiuto">Previous Passage</sys:String>
+    <sys:String x:Key="BraniParalleliBraniAiuto">Select a Bible passage to view its parallel passages</sys:String>
+    <sys:String x:Key="BraniParalleliSuccessivoAiuto">Next Passage</sys:String>
+    <sys:String x:Key="BraniParalleliVersetto">Look for a Verse:</sys:String>
+    <sys:String x:Key="BraniParalleliCerca">Search</sys:String>
+    <sys:String x:Key="BraniParalleliCercaRiferimentoAiuto">Type a Bible verse reference and click the button. If the verse is present in this list of parallel passages, it will be shown together with its parallels.</sys:String>
+    <sys:String x:Key="BraniParalleliCercaAiuto">Click to search for a verse reference</sys:String>
+    <sys:String x:Key="BraniParalleliRiferimentoNonRiconosciuto">Bible reference not recognised.</sys:String>
+    <sys:String x:Key="BraniParalleliRiferimentoNonTrovato">Bible reference not found in these parallel passages.</sys:String>
+    <sys:String x:Key="BraniParalleliVersione">Bible Translation:</sys:String>
+    <sys:String x:Key="BraniParalleliVersioneAiuto">Choose the Bible translation that you want to view.</sys:String>
+    
     <sys:String x:Key="MisureTitolo">Measures Converter</sys:String>
     <sys:String x:Key="MisureAiuto">On the left side, choose the unit you want to convert from, and type the number of that unit. On the right side, choose the unit you want to convert to, and the value in that unit will be shown.</sys:String>
     <sys:String x:Key="MisurePesi">Weights:</sys:String>

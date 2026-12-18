@@ -13,6 +13,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
@@ -31,7 +32,8 @@
         HelpClicked="HelpFlyout_OnHelpClicked"/>
         </Grid>
 
-        <TextBox x:Name="tbBrano" Grid.Row="1" Margin="0,12,0,0" KeyUp="Brano_KeyUp" ToolTipService.ShowDuration="10000">
+        <TextBox x:Name="tbBrano" Grid.Row="1" Margin="0,12,0,0" KeyUp="Brano_KeyUp" ToolTipService.ShowDuration="10000"
+                 VerticalAlignment="Center" MinHeight="28" VerticalContentAlignment="Center">
             <TextBox.ToolTip>
                 <ToolTip>
                     <TextBlock Text="{DynamicResource MostraRiferimentoAiuto}"
@@ -131,8 +133,20 @@
                        MaxWidth="300"/>
                 </ToolTip>
             </CheckBox.ToolTip>
-
         </CheckBox>
-        <Button x:Name="btnMostra" Grid.Row="6" Margin="0,14,0,0" IsDefault="True" Padding="10,8" Content="{DynamicResource MostraMostra}" Click="Generate_Click" HorizontalAlignment="Right" />
+
+        <CheckBox x:Name="cbDefinizioni" Grid.Row="6" Margin="0,14,0,0" IsChecked="False"
+          Content="{DynamicResource MostraDefinizioni}" Click="Definizioni_Click"
+          ToolTipService.ShowDuration="10000"
+          >
+            <CheckBox.ToolTip>
+                <ToolTip>
+                    <TextBlock Text="{DynamicResource MostraDefinizioniAiuto}"
+               TextWrapping="Wrap" MaxWidth="300"/>
+                </ToolTip>
+            </CheckBox.ToolTip>
+        </CheckBox>
+        
+        <Button x:Name="btnMostra" Grid.Row="7" Margin="0,14,0,0" IsDefault="True" Padding="10,8" Content="{DynamicResource MostraMostra}" Click="Generate_Click" HorizontalAlignment="Right" />
     </Grid>
 </UserControl>

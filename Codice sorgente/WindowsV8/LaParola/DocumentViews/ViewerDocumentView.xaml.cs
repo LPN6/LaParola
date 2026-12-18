@@ -11,11 +11,10 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
+using static LaParola.Utilities.Funzioni;
 
 namespace LaParola.DocumentViews;
-
-// TODO2 indice in Sommario Dottrina cristiana ha 3 sezioni in un unico link invece di 3 link diversi
-// TODO c'è sempre uno spazio addizionale all'inizio del testo biblico in Viewer
 
 // TODO2 toolbar: lista versetti, bookmark, highlights
 // TODO2 in 7, paralleli, aggiungi, noteNonAggiunte: servono?
@@ -55,6 +54,15 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
                 SBViewer.Value = value;
         }
     }
+
+    private sealed record PendingVerseScroll(
+    int Libro,
+    int Capitolo,
+    int Versetto,
+    double VerseTopOffset);
+
+    private PendingVerseScroll? _pendingScroll;
+    private LayoutDocument? _layoutDocumentAgganciato;
 
     private bool isSpostando = false;
     private readonly List<Riferimento> cronologia = [];
@@ -151,11 +159,73 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         };
 
         PopolaIndice();
+
+        IsVisibleChanged += OnIsVisibleChanged;
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     private void HelpFlyout_OnHelpClicked(object sender, RoutedEventArgs e)
     {
         MainWindow.MostraGuida((string)(Application.Current.TryFindResource("ViewerTitolo") ?? "Viewer"));
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        AgganciaLayoutDocumentSeDisponibile();
+        ApplicaScrollInAttesaSePresente();
+    }
+
+    private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is true)
+        {
+            ApplicaScrollInAttesaSePresente();
+        }
+    }
+
+    private void AgganciaLayoutDocumentSeDisponibile()
+    {
+        LayoutDocument? doc = TrovaLayoutDocumentContenitore();
+        if (ReferenceEquals(_layoutDocumentAgganciato, doc))
+            return;
+
+        SganciaLayoutDocument();
+
+        _layoutDocumentAgganciato = doc;
+        _layoutDocumentAgganciato?.IsSelectedChanged += OnLayoutDocumentIsSelectedChanged;
+    }
+
+    private void SganciaLayoutDocument()
+    {
+        _layoutDocumentAgganciato?.IsSelectedChanged -= OnLayoutDocumentIsSelectedChanged;
+        _layoutDocumentAgganciato = null;
+    }
+
+    private void OnLayoutDocumentIsSelectedChanged(object? sender, EventArgs e)
+    {
+        if (sender is LayoutDocument { IsSelected: true })
+        {
+            ApplicaScrollInAttesaSePresente();
+        }
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        SganciaLayoutDocument();
+    }
+
+    private void ApplicaScrollInAttesaSePresente()
+    {
+        if (_pendingScroll is null)
+            return;
+
+        PendingVerseScroll pending = _pendingScroll;
+        _pendingScroll = null;
+
+        Dispatcher.BeginInvoke(
+            () => EseguiScrollImmediato(pending.Libro, pending.Capitolo, pending.Versetto, pending.VerseTopOffset),
+            DispatcherPriority.Loaded);
     }
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -179,6 +249,8 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
             System.Diagnostics.Debug.WriteLine($"Errore stop TTS: {ex.Message}");
         }
     }
+
+    #region indice
 
     private void PopolaIndice()
     {
@@ -453,6 +525,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         IsTocVisible = !IsTocVisible;
     }
 
+    #endregion indice
     public void SetDocument(FlowDocument doc)
     {
         Viewer.Document = doc;
@@ -468,11 +541,11 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         if (!string.IsNullOrEmpty(Titolo))
             _ = SpostaTesto(Titolo, false, false);
         else
-            _ = SpostaTesto(Libro, Capitolo, Versetto, false, false);
+            _ = SpostaTesto(Libro, Capitolo, Versetto, false, false, cambiaFormato: true);
         VersettoMostrato = true;
     }
 
-    public async void SpostaTesto(Riferimento riferimento, bool aggiungiACronologia = true, bool sincronizza = true)
+    public void SpostaTesto(Riferimento riferimento, bool aggiungiACronologia = true, bool sincronizza = true)
     {
         if (riferimento.Count < 1)
             return;
@@ -487,7 +560,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
     }
 
     // Overload supporting precise vertical line offsets during scrolling sync
-    public async Task SpostaTesto(byte libro, byte capitolo, byte versetto, bool aggiungiACronologia = true, bool sincronizza = true, double verseTopOffset = double.NaN)
+    public async Task SpostaTesto(byte libro, byte capitolo, byte versetto, bool aggiungiACronologia = true, bool sincronizza = true, double verseTopOffset = double.NaN, bool cambiaFormato = false)
     {
         if (libro < 1) libro = 1;
         if (capitolo < 1) capitolo = 1;
@@ -500,7 +573,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         }
 
         // If chapter matches, bypass database refresh entirely
-        if (tipoBibbia && Libro == libro && Capitolo == capitolo && Viewer.Document != null)
+        if (!cambiaFormato && tipoBibbia && Libro == libro && Capitolo == capitolo && Viewer.Document != null)
         {
             ScrollToVerse(libro, capitolo, versetto, verseTopOffset);
             ScrollBarValore = MainWindow.Testi.CapitoliFinoALibro((byte)(libro - 1), Versione) + capitolo;
@@ -526,7 +599,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
                 StringBuilder riferimento = new();
                 riferimento.Append(MainWindow.Testi.LibriAbbreviazioniRiconosciute.Abbreviazione(libro)).Append(capitolo).Append('-');
                 byte libroFine = (byte)(libro - 1);
-                UInt16 capitoloFine = (UInt16)(MainWindow.Testi.CapitoliFinoALibro(libroFine, _versione) + capitolo + 5);
+                UInt16 capitoloFine = (UInt16)(MainWindow.Testi.CapitoliFinoALibro(libroFine, _versione) + capitolo + 6);
                 do
                 {
                     ++libroFine;
@@ -615,14 +688,17 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
     {
         if (tipoBibbia)
         {
-            (string? Tag, double VerseTopOffset) state = GetCurrentTopVerseState();
+            (string? Tag, double VerseTopOffset) state = GetVersettoAttuale();
             if (!string.IsNullOrEmpty(state.Tag))
             {
                 string verseTag = state.Tag;
-                byte currentBook = byte.Parse(verseTag.Substring(6, 2));
-                byte currentChapter = byte.Parse(verseTag.Substring(8, 3));
-                byte currentVerse = byte.Parse(verseTag.Substring(11, 3));
-                SpostaAltreViewer(new Riferimento(currentBook, currentChapter, currentVerse), cronologia, state.VerseTopOffset);
+                if (verseTag.Length >= 14)
+                {
+                    byte currentBook = byte.Parse(verseTag.AsSpan(6, 2), CultureInfo.InvariantCulture);
+                    byte currentChapter = byte.Parse(verseTag.AsSpan(8, 3), CultureInfo.InvariantCulture);
+                    byte currentVerse = byte.Parse(verseTag.AsSpan(11, 3), CultureInfo.InvariantCulture);
+                    SpostaAltreViewer(new Riferimento(currentBook, currentChapter, currentVerse), cronologia, state.VerseTopOffset);
+                }
             }
         }
         else
@@ -636,89 +712,124 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         if (riferimento.Count < 1)
             return;
 
-        if (SincGruppo != 0)
+        if (SincGruppo <= 0)
+            return;
+
+        List<LayoutDocument>? viewers = ListViewerDocuments();
+        if (viewers == null)
+            return;
+
+        foreach (LayoutDocument d in viewers)
         {
-            List<LayoutDocument>? viewers = Funzioni.ListViewerDocuments();
-            if (viewers != null)
+            ViewerDocumentView? vd = (d.Content as ViewerDocumentView);
+            if (vd != null && vd != this && vd.SincGruppo == SincGruppo)
             {
-                foreach (LayoutDocument d in viewers)
+                if (riferimento.Versetti)
                 {
-                    ViewerDocumentView? vd = (d.Content as ViewerDocumentView);
-                    if (vd != null && vd != this && vd.SincGruppo == SincGruppo)
-                        if (riferimento.Versetti)
-                        {
-                            if (vd.tipoVersetti)
-                            {
-                                Riferimento rif = MainWindow.Testi.ConvertiDaStandard(MainWindow.Testi.ConvertiAStandard(riferimento, _versione), vd.Versione);
-                                // Explicitly call the byte overload to maintain micro scroll precision offsets
-                                _ = vd.SpostaTesto(rif.Brani[0][0], rif.Brani[0][1], rif.Brani[0][2], cronologia, false, verseTopOffset);
-                            }
-                        }
-                        else
-                        {
-                            if (vd.tipoNote)
-                            {
-                                _ = vd.SpostaTesto(riferimento.Note[0], cronologia, false);
-                            }
-                        }
+                    if (vd.tipoVersetti)
+                    {
+                        Riferimento rif = MainWindow.Testi.ConvertiDaStandard(MainWindow.Testi.ConvertiAStandard(riferimento, _versione), vd.Versione);
+                        // Explicitly call the byte overload to maintain micro scroll precision offsets
+                        _ = vd.SpostaTesto(rif.Brani[0][0], rif.Brani[0][1], rif.Brani[0][2], cronologia, false, verseTopOffset);
+                    }
+                }
+                else
+                {
+                    if (vd.tipoNote)
+                    {
+                        _ = vd.SpostaTesto(riferimento.Note[0], cronologia, false);
+                    }
                 }
             }
-            if (tipoBibbia)
-                MainWindow.Testi.UltimaBibbia = Versione;
         }
+        if (tipoBibbia)
+            MainWindow.Testi.UltimaBibbia = Versione;
     }
 
     public void ScrollToVerse(int libro, int capitolo, int versetto, double verseTopOffset = double.NaN)
     {
-        if (!tipoBibbia)
+        if (!tipoBibbia || Viewer.Document is null)
             return;
 
-        // Enforce immediate rendering loop check before measuring coordinates
-        Viewer.UpdateLayout();
+        AgganciaLayoutDocumentSeDisponibile();
+
+        if (!IsViewerReadyForMeasurement())
+        {
+            _pendingScroll = new PendingVerseScroll(libro, capitolo, versetto, verseTopOffset);
+            return;
+        }
+
+        _pendingScroll = null;
+        EseguiScrollImmediato(libro, capitolo, versetto, verseTopOffset);
+    }
+
+    private bool IsViewerReadyForMeasurement()
+    {
+        if (!Viewer.IsLoaded || !Viewer.IsVisible || Viewer.ActualWidth <= 0 || Viewer.ActualHeight <= 0)
+            return false;
+
+        LayoutDocument? parentDoc = TrovaLayoutDocumentContenitore();
+        if (parentDoc is not null && !parentDoc.IsSelected)
+            return false;
+
+        return true;
+    }
+
+    private void EseguiScrollImmediato(int libro, int capitolo, int versetto, double verseTopOffset)
+    {
+        if (Viewer.Document is null)
+            return;
 
         string targetVerseId = $"VERSE_{libro:D2}{capitolo:D3}{versetto:D3}";
-        TextPointer navigator = Viewer.Document.ContentStart;
+        TextElement? te = TrovaElementoVersetto(Viewer.Document.ContentStart, targetVerseId);
+        if (te is null)
+            return;
 
-        while (navigator != null && navigator.CompareTo(Viewer.Document.ContentEnd) < 0)
+        Viewer.UpdateLayout();
+
+        TextPointer? contentPointer = te.ContentStart.GetInsertionPosition(LogicalDirection.Forward);
+        if (contentPointer is null || !contentPointer.IsAtInsertionPosition)
         {
-            if (navigator.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart)
+            contentPointer = te.ContentStart;
+        }
+
+        Viewer.CaretPosition = contentPointer;
+        Rect characterRect = contentPointer.GetCharacterRect(LogicalDirection.Forward);
+
+        if (characterRect.IsEmpty || double.IsInfinity(characterRect.Top) || Viewer.ExtentHeight <= Viewer.ViewportHeight)
+        {
+            te.BringIntoView();
+            return;
+        }
+
+        double desiredOffset = !double.IsNaN(verseTopOffset)
+            ? Viewer.VerticalOffset + characterRect.Top - verseTopOffset
+            : Viewer.VerticalOffset + characterRect.Top;
+
+        double maxOffset = Math.Max(0.0, Viewer.ExtentHeight - Viewer.ViewportHeight);
+        Viewer.ScrollToVerticalOffset(Math.Clamp(desiredOffset, 0.0, maxOffset));
+    }
+
+    private LayoutDocument? TrovaLayoutDocumentContenitore() =>
+        App.DockingHost.GetLayoutDocument(this);
+
+    private static TextElement? TrovaElementoVersetto(TextPointer start, string targetVerseId)
+    {
+        TextPointer? navigator = start;
+
+        while (navigator != null && navigator.CompareTo(navigator.DocumentEnd) < 0)
+        {
+            if (navigator.GetPointerContext(LogicalDirection.Forward) == TextPointerContext.ElementStart &&
+                navigator.GetAdjacentElement(LogicalDirection.Forward) is TextElement te &&
+                te.Tag?.ToString() == targetVerseId)
             {
-                DependencyObject obj = navigator.GetAdjacentElement(LogicalDirection.Forward);
-
-                if (obj is FrameworkContentElement fce && fce.Tag?.ToString() == targetVerseId)
-                {
-                    Viewer.CaretPosition = navigator;
-                    Viewer.UpdateLayout();
-
-                    Rect characterRect = navigator.GetCharacterRect(LogicalDirection.Forward);
-
-                    // If hidden layout calculations yield empty space, fallback gracefully
-                    if (characterRect == Rect.Empty || double.IsInfinity(characterRect.Top))
-                    {
-                        fce.BringIntoView();
-                        return;
-                    }
-
-                    double targetOffset;
-                    if (!double.IsNaN(verseTopOffset))
-                    {
-                        // Match line alignment pixel-for-pixel across frames
-                        targetOffset = Viewer.VerticalOffset + characterRect.Top - verseTopOffset;
-                    }
-                    else
-                    {
-                        targetOffset = Viewer.VerticalOffset + characterRect.Top;
-                    }
-
-                    if (targetOffset < 0) targetOffset = 0;
-                    if (targetOffset > Viewer.ExtentHeight) targetOffset = Viewer.ExtentHeight;
-
-                    Viewer.ScrollToVerticalOffset(targetOffset);
-                    return;
-                }
+                return te;
             }
+
             navigator = navigator.GetNextContextPosition(LogicalDirection.Forward);
         }
+
+        return null;
     }
 
     private void TxtReference_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
@@ -773,7 +884,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         byte nuovoCapitolo = (byte)(Capitolo + deltaCapitolo);
         byte nuovoLibro = (byte)(Libro + deltaLibro);
         if (deltaCapitolo != 0) nuovoVersetto = 1;
-        if (deltaLibro != 0) nuovoCapitolo = 1;
+        if (deltaLibro != 0) { nuovoCapitolo = 1; nuovoVersetto = 1; }
 
         string versione = _versione;
         if (!MainWindow.Testi.VersioneEsiste(versione))
@@ -797,9 +908,12 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
             {
                 if (nuovoCapitolo > MainWindow.Testi.CapitoliInLibro(nuovoLibro, versione) && nuovoLibro >= 1)
                 {
+                    int delta = deltaLibro;
+                    if (delta == 0) delta = deltaCapitolo;
+                    if (delta == 0) delta = deltaVersetto;
                     do
                     {
-                        nuovoLibro = (byte)(nuovoLibro + deltaLibro);
+                        nuovoLibro = (byte)(nuovoLibro + delta);
                     } while (nuovoLibro >= 1 && nuovoLibro <= 73 && MainWindow.Testi.CapitoliInLibro(nuovoLibro, versione) == 0);
                     nuovoCapitolo = 1;
                     nuovoVersetto = 1;
@@ -1049,8 +1163,10 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         if (sender is MenuItem item && item.Tag is string tagStr && int.TryParse(tagStr, out int gruppoScelto))
         {
             SincGruppo = gruppoScelto;
+            if (gruppoScelto == 0) // descrincazione "Scollega" scelta, quindi non serve spostare il testo
+                return;
 
-            List<LayoutDocument>? viewers = Funzioni.ListViewerDocuments();
+            List<LayoutDocument>? viewers = ListViewerDocuments();
 
             if (viewers != null)
             {
@@ -1061,6 +1177,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
                     {
                         Riferimento rif = MainWindow.Testi.ConvertiDaStandard(MainWindow.Testi.ConvertiAStandard(new Riferimento(vd.Libro, vd.Capitolo, vd.Versetto), vd.Versione), _versione);
                         SpostaTesto(rif, true, false);
+                        return; // spostato al primo viewer trovato nello stesso gruppo, non serve continuare a cercare
                     }
                 }
             }
@@ -1436,20 +1553,30 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
         }
     }
 
-    private (string? Tag, double VerseTopOffset) GetCurrentTopVerseState()
+    /// <summary>
+    /// Trova il versetto attuale visibile nella finestra
+    /// Predefinito: trova il versetto in alto a sinistra della finestra
+    /// Se caret = true, trova il versetto in cui si trova il cursore
+    /// </summary>
+    public (string? Tag, double VerseTopOffset) GetVersettoAttuale(bool caret = false)
     {
         Viewer.UpdateLayout();
-        // Locate the document position exactly at the top-left coordinate of the viewport
-        TextPointer topPointer = Viewer.GetPositionFromPoint(new Point(0, 0), true);
+
+        TextPointer? topPointer;
+        if (caret)
+            topPointer = Viewer.Selection?.Start;
+        else // Locate the document position exactly at the top-left coordinate of the viewport
+            topPointer = Viewer.GetPositionFromPoint(new Point(0, 0), true);
+
         if (topPointer != null)
         {
-            TextPointer scanner = topPointer;
+            TextPointer? scanner = topPointer;
             while (scanner != null)
             {
                 // Match against TextElement to expose ContentStart safely
                 if (scanner.Parent is TextElement te && te.Tag != null)
                 {
-                    string s = te.Tag.ToString() ?? "";
+                    string s = te.Tag.ToString() ?? string.Empty;
                     if (s.StartsWith("VERSE_"))
                     {
                         Viewer.UpdateLayout();
@@ -1486,20 +1613,23 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
 
     private async Task LoadNewSlidingWindow(Action postScrollAction)
     {
-        (string? Tag, double VerseTopOffset) state = GetCurrentTopVerseState();
+        (string? Tag, double VerseTopOffset) state = GetVersettoAttuale();
 
         if (!string.IsNullOrEmpty(state.Tag))
         {
             string verseTag = state.Tag;
-            byte currentBook = byte.Parse(verseTag.Substring(6, 2));
-            byte currentChapter = byte.Parse(verseTag.Substring(8, 3));
+            if (verseTag.Length >= 11)
+            {
+                byte currentBook = byte.Parse(verseTag.AsSpan(6, 2), CultureInfo.InvariantCulture);
+                byte currentChapter = byte.Parse(verseTag.AsSpan(8, 3), CultureInfo.InvariantCulture);
 
-            int nuovoCapitolo = MainWindow.Testi.CapitoliFinoALibro((byte)(currentBook - 1), Versione) + currentChapter - 2;
-            byte libroDiCapitolo = MainWindow.Testi.LibroDiCapitolo(nuovoCapitolo, Versione);
-            nuovoCapitolo -= MainWindow.Testi.CapitoliFinoALibro((byte)(libroDiCapitolo - 1), Versione);
-            if (nuovoCapitolo < 1)
-                nuovoCapitolo = 1;
-            await SpostaTesto(libroDiCapitolo, (byte)(nuovoCapitolo), 1, false, false);
+                int nuovoCapitolo = MainWindow.Testi.CapitoliFinoALibro((byte)(currentBook - 1), _versione) + currentChapter - 2;
+                byte libroDiCapitolo = MainWindow.Testi.LibroDiCapitolo(nuovoCapitolo, _versione);
+                nuovoCapitolo -= MainWindow.Testi.CapitoliFinoALibro((byte)(libroDiCapitolo - 1), _versione);
+                if (nuovoCapitolo < 1)
+                    nuovoCapitolo = 1;
+                await SpostaTesto(libroDiCapitolo, (byte)(nuovoCapitolo), 1, false, false);
+            }
         }
 
         Viewer.Opacity = 0;
@@ -1547,6 +1677,7 @@ public partial class ViewerDocumentView : UserControl, IFlowDocumentHost
                 runsToFix.Add(r);
             nav = nav.GetNextContextPosition(LogicalDirection.Forward);
         }
+
         foreach (Run run in runsToFix)
         {
             try

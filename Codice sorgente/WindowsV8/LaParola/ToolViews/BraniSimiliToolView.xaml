@@ -29,11 +29,11 @@
                 x:Name="HelpFlyoutControl"
         Grid.Column="1"
         Margin="0,8,0,0"
-        HelpText="{DynamicResource BraniSimiliAiuto}"
+        HelpText="{DynamicResource RaccogliInformazioniAiuto}"
         HelpClicked="HelpFlyout_OnHelpClicked"/>
         </Grid>
 
-        <TextBox x:Name="tbBrano" Grid.Row="1" Margin="0,12,0,0" KeyUp="Brano_KeyUp" ToolTipService.ShowDuration="10000">
+        <TextBox x:Name="tbBrano" Grid.Row="1" Margin="0,12,0,0" MinHeight="28" KeyUp="Brano_KeyUp" ToolTipService.ShowDuration="10000">
             <TextBox.ToolTip>
                 <ToolTip>
                     <TextBlock Text="{DynamicResource BraniSimiliBranoAiuto}"

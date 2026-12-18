@@ -8,12 +8,14 @@ namespace LaParola.Services
     public class SettingsService
     {
         private const string SettingsFileName = "LaParola.ImpostazioniApp.json";
-        private static string? _cachedSettingsPath;
+        private static string? _cachedFileSettings;
+        private static string? _cachedCartellaDati;
 
         /// <summary>
         /// Gets the resolved settings file path. Evaluates environment once and caches result.
         /// </summary>
-        public static string SettingsPath => _cachedSettingsPath ??= DetermineSettingsPath();
+        public static string FileSettings => _cachedFileSettings ??= DetermineFileSettings();
+        public static string CartellaDati => _cachedCartellaDati ??= DetermineCartellaDati();
 
         private readonly JsonSerializerOptions options = new() { WriteIndented = true };
 
@@ -21,9 +23,9 @@ namespace LaParola.Services
         {
             try
             {
-                if (File.Exists(SettingsPath))
+                if (File.Exists(FileSettings))
                 {
-                    string json = File.ReadAllText(SettingsPath);
+                    string json = File.ReadAllText(FileSettings);
                     AppSettings? settings = JsonSerializer.Deserialize<AppSettings>(json);
                     if (settings != null)
                     {
@@ -44,42 +46,51 @@ namespace LaParola.Services
 
             try
             {
-                string? dir = Path.GetDirectoryName(SettingsPath);
+                string? dir = Path.GetDirectoryName(FileSettings);
                 if (!string.IsNullOrEmpty(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
 
-                File.WriteAllText(SettingsPath, json);
+                File.WriteAllText(FileSettings, json);
             }
             catch
             {
                 // Fallback to AppData if saving fails, updating the cache
-                _cachedSettingsPath = GetAppDataPath();
-                Directory.CreateDirectory(Path.GetDirectoryName(_cachedSettingsPath)!);
-                File.WriteAllText(_cachedSettingsPath, json);
+                _cachedFileSettings = Path.Combine(GetAppDataPath(), SettingsFileName);
+                Directory.CreateDirectory(Path.GetDirectoryName(_cachedFileSettings)!);
+                File.WriteAllText(_cachedFileSettings, json);
             }
         }
 
-        private static string DetermineSettingsPath()
+        private static string DetermineCartellaDati()
         {
             string appFolder = AppContext.BaseDirectory;
 
             // Is AppContext.BaseDirectory writable? for example, portable application in a user-writable folder
             if (IsDirectoryWritable(appFolder))
             {
-                return Path.Combine(appFolder, SettingsFileName);
+                _cachedCartellaDati = appFolder;
             }
+            else
+            {
+                // Default fallback (nel caso di Program Files o altra cartella read-only)
+                _cachedCartellaDati = GetAppDataPath();
+            }
+            return _cachedCartellaDati;
+        }
 
-            // Default fallback (e.g. Program Files or read-only directory)
-            return GetAppDataPath();
+        private static string DetermineFileSettings()
+        {
+            _cachedFileSettings = Path.Combine(Path.GetDirectoryName(CartellaDati) ?? "", SettingsFileName);
+            return _cachedFileSettings;
         }
 
         public static string GetAppDataPath()
         {
             string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola");
             Directory.CreateDirectory(dir);
-            return Path.Combine(dir, SettingsFileName);
+            return dir;
         }
 
         private static bool IsDirectoryWritable(string dirPath)

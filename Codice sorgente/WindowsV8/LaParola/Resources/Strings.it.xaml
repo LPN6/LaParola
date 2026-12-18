@@ -3,25 +3,21 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
     <sys:String x:Key="AppTitolo">LaParola</sys:String>
     <sys:String x:Key="MainCaricamento">Caricamento in corso</sys:String>
-    
+
     <sys:String x:Key="Errore">Errore</sys:String>
     <sys:String x:Key="PulsanteOK">OK</sys:String>
     <sys:String x:Key="PulsanteSi">Sì</sys:String>
     <sys:String x:Key="PulsanteNo">No</sys:String>
     <sys:String x:Key="PulsanteAnnulla">Annulla</sys:String>
+    <sys:String x:Key="Conferma">Conferma</sys:String>
+    <sys:String x:Key="ScorciatoiaCtrlShift">Ctrl+Maiusc+</sys:String>
 
     <sys:String x:Key="MenuFile">_File</sys:String>
     <sys:String x:Key="MenuModifica">_Modifica</sys:String>
     <sys:String x:Key="MenuVisualizza">_Visualizza</sys:String>
-    <sys:String x:Key="MenuVisualizzaBibbia">_Bibbia</sys:String>
-    <sys:String x:Key="MenuVisualizzaCommentario">_Commentario</sys:String>
-    <sys:String x:Key="MenuVisualizzaDizionario">_Dizionario</sys:String>
-    <sys:String x:Key="MenuVisualizzaLibro">_Libro</sys:String>
-    <sys:String x:Key="MenuVisualizzaZoom">_Zoom</sys:String>
     <sys:String x:Key="MenuStrumenti">_Strumenti</sys:String>
-    <sys:String x:Key="MenuVisualizzaImmagine">_Immagine...</sys:String>
     <sys:String x:Key="MenuAiuto">_?</sys:String>
-    
+
     <sys:String x:Key="MenuNewEditor">_Nuovo</sys:String>
     <sys:String x:Key="MenuNewViewer">_Nuovo Documento Viewer</sys:String>
     <sys:String x:Key="MenuApri">_Apri...</sys:String>
@@ -48,6 +44,59 @@
     <sys:String x:Key="MenuSostituisci">Sostit_uisci...</sys:String>
     <sys:String x:Key="MenuSostituisciProssima">S_ostituisci successivo</sys:String>
 
+    <sys:String x:Key="MenuVisualizzaBibbia">_Bibbia</sys:String>
+    <sys:String x:Key="MenuVisualizzaCommentario">_Commentario</sys:String>
+    <sys:String x:Key="MenuVisualizzaDizionario">_Dizionario</sys:String>
+    <sys:String x:Key="MenuVisualizzaLibro">_Libro</sys:String>
+    <sys:String x:Key="MenuVisualizzaZoom">_Zoom</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibro">_Segnalibri</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroVaiVeloce">_Vai a segnalibro veloce</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroImpostaVeloce">_Imposta segnalibro veloce</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoli">_Capitoli</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliAT1">AT: _Storici</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliAT2">AT: Scritti e _profeti</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroCapitoliNT">_Nuovo Testamento</sys:String>
+
+    <sys:String x:Key="MenuVisualizzaSegnalibroModifica">_Modifica...</sys:String>
+    <sys:String x:Key="MenuVisualizzaImmagine">_Immagine...</sys:String>
+
+    <sys:String x:Key="MenuVisualizzaSegnalibroVeloceNuovo">Digitare il riferimento del nuovo segnalibro:</sys:String>
+    <sys:String x:Key="MenuVisualizzaSegnalibroVeloceNuovoTitolo">Imposta segnalibro veloce</sys:String>
+
+    <sys:String x:Key="SegnalibriModificaTitolo">Modifica segnalibri</sys:String>
+    <sys:String x:Key="SegnalibriModificaTitoloPerAiuto">Segnalibri</sys:String>
+    <sys:String x:Key="SegnalibriModificaAiuto">Puoi modificare i segnalibri esistenti, crearne di nuovi, e fare doppio clic su un elemento per visualizzarlo. Passa il mouse sui pulsanti per una spiegazione delle altre operazioni. Le modifiche non vengono salvate su disco finché non viene cliccato il pulsante 'Salva ramo' mentre un gruppo di segnalibri è selezionato.</sys:String>
+    <sys:String x:Key="SegnalibriModificaDescrizione">Descrizione:</sys:String>
+    <sys:String x:Key="SegnalibriModificaRiferimento">Riferimento:</sys:String>
+    <sys:String x:Key="SegnalibriModificaDescRifAiuto">Una descrizine del gruppo di segnalibri oppure il riferiemtno biblico del segnalibro. Può essere modificato, ma bisogna cliccare 'Salva ramo' per salvare le modifiche al disco.</sys:String>
+    <sys:String x:Key="SegnalibriModificaApri">Apri</sys:String>
+    <sys:String x:Key="SegnalibriModificaApriAiuto">Apri il testo della Bibbia al primo versetto del segnalibro selezionato nella finestra del Visualizzatore.</sys:String>
+    <sys:String x:Key="SegnalibriModificaMostra">Mostra</sys:String>
+    <sys:String x:Key="SegnalibriModificaMostraAiuto">Mostra il contenuto del segnalibro selezionato nella finestra dell'Editor.</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungi">Aggiungi</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungiAiuto">Aggiungi un nuovo gruppo se un nome di gruppo è selezionato; aggiungi un nuovo segnalibro se un segnalibro è selezionato.</sys:String>
+    <sys:String x:Key="SegnalibriModificaAggiungiNuovo">Nuovo</sys:String>
+    <sys:String x:Key="SegnalibriModificaModifica">Modifica</sys:String>
+    <sys:String x:Key="SegnalibriModificaModificaAiuto">Ti permette di modificare il titolo del segnalibro selezionato.</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancella">Elimina</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancellaAiuto">Elimina il segnalibro selezionato.</sys:String>
+    <sys:String x:Key="SegnalibriModificaCancellaConferma">Sei sicuro di voler eliminare questi segnalibri?</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaRamo">Salva ramo</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaRamoAiuto">Salva l'intero gruppo del segnalibro selezionato su disco.</sys:String>
+    <sys:String x:Key="SegnalibriModificaSalvaConferma">Vuoi sovrascrivere il file esistente dei segnalibri?</sys:String>
+    <sys:String x:Key="SegnalibriModificaImporta">Importa...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaAiuto">Importa un gruppo di segnalibri da tutti i riferimenti biblici in un file, su una pagina Internet, o negli appunti.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaFile">da un file...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaFileFiltro">Tutti i file (*.*)|*.*</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternet">dall'Internet...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetDomanda">Digitare l'indirizzo della pagina (URL):</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetTitolo">Importa dall'Internet</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaInternetUrlNonValido">L'indirizzo (URL) inserito non è valido.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaClipboard">dal clipboard...</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaNoRiferimento">Nessuno riferimento biblico è stato trovato.</sys:String>
+    <sys:String x:Key="SegnalibriModificaImportaNome">Segnalibri importati</sys:String>
+
+
     <sys:String x:Key="ImmagineTitolo">Immagine</sys:String>
     <sys:String x:Key="ImmagineAiuto">Questa finestra mostra un'immagine. Se l'immagine è stata creata per il programma, può avere dei collegamenti ipertestuali: quando il mouse è sopra un collegamento, il cursore cambia forma e il titolo della nota è visualizzato in fondo alla finestra, e un clic apre la nota. Un clic con il tasto destro del mouse sull'immagine può cambiare lo zoom dell'immagine.</sys:String>
     <sys:String x:Key="ImmaginiApriTitolo">Seleziona una o più immagini</sys:String>
@@ -59,6 +108,8 @@
     <sys:String x:Key="MenuTextGenerator">_Mostra brano</sys:String>
     <sys:String x:Key="MenuCreaChiave">Crea _chiave</sys:String>
     <sys:String x:Key="MenuBraniSimili">Brani _simili</sys:String>
+    <sys:String x:Key="MenuRaccogliInformazioni">Raccogli _informazioni</sys:String>
+    <sys:String x:Key="MenuParalleli">Brani _paralleli</sys:String>
     <sys:String x:Key="MenuConverter">Conver_titore misure</sys:String>
     <sys:String x:Key="MenuRiferimenti">_Cerca riferimenti</sys:String>
     <sys:String x:Key="RiferimentiTitolo">Cerca riferimenti</sys:String>
@@ -341,6 +392,13 @@
     <sys:String x:Key="AggiungiTestiInstallazioneInstallazioneCompletata">Installazione di {0} completata</sys:String>
     <sys:String x:Key="AggiungiTestiInstallazioneErrore">Errore nello scaricamento di {0}, testo non installato</sys:String>
     <sys:String x:Key="AggiungiTestiInstallazioneCompletato">Scaricamento e installazione completati</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoBibbia">Bibbia</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoCommentario">Commentario</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoDizionario">Dizionario</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoLibro">Libro</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoParallelo">Brani paralleli</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoSegnalibro">Segnalibri</sys:String>
+    <sys:String x:Key="AggiungiTestiTipoLettura">Letture quotidiane</sys:String>
 
     <sys:String x:Key="OpzioniTitolo">Opzioni</sys:String>
     <sys:String x:Key="OpzioniAiuto">Scegli le impostazioni dell'app, che vengono applicate immediate. Lasciate il mouse sopra un'impostazione per ulteriori informazioni. Clicca su un titolo sul lato sinistro per saltare immediatamente a quella sezione.</sys:String>
@@ -494,14 +552,18 @@
     <sys:String x:Key="RicercaAggiungiRadice">Aggiungi radice</sys:String>
     <sys:String x:Key="RicercaVersione">Testo da ricercare:</sys:String>
     <sys:String x:Key="RicercaTestiAiuto">Seleziona il testo in cui vuoi cercare.</sys:String>
+    <sys:String x:Key="RicercaSalvaInSegnalibri">Salva in segnalibri</sys:String>
+    <sys:String x:Key="RicercaSalvaInSegnalibriAiuto">Oltre a visualizzare il testo, i riferimenti dei versetti che contengono l'espressione da ricercare saranno salvati in un nuovo gruppo di segnalibri.</sys:String>
     <sys:String x:Key="RicercaRicerca">Ricerca</sys:String>
     <sys:String x:Key="RicercaErroreParentesi">Le parentesi nell'espressione di ricerca non sono bilanciate.</sys:String>
     <sys:String x:Key="RicercaErroreParentesiQuadrate">Le parentesi quadre nell'espressione di ricerca non sono bilanciate.</sys:String>
     <sys:String x:Key="RicercaErroreSintasi">La sintassi dell'espressione di ricerca è errata all'incirca al carattere numero {0}.</sys:String>
     <sys:String x:Key="RicercaBranoTitolo">Brano in cui ricercare:</sys:String>
-    <sys:String x:Key="RicercaBranoAiuto">Scegli la parte della Bibbia in cui vuoi cercare: tutta la Bibbia, una delle sezioni preimpostate della Bibbia, o qualsiasi parte della Bibbia digitando il riferimento del brano.</sys:String>
+    <sys:String x:Key="RicercaBranoAiuto">Scegli la parte della Bibbia in cui vuoi cercare: tutta la Bibbia, una delle sezioni preimpostate della Bibbia, i brani in un gruppo di segnalibri, o qualsiasi parte della Bibbia digitando il riferimento del brano.</sys:String>
     <sys:String x:Key="RicercaBranoSezione">Sezione:</sys:String>
+    <sys:String x:Key="RicercaBranoSezioneAiuto">Scegli 'Tutta la Bibbia' oppure una delle sezioni prinicipali della Bibbia, per cercare solo in quella sezione.</sys:String>
     <sys:String x:Key="RicercaBranoBrano">Brano:</sys:String>
+    <sys:String x:Key="RicercaBranoBranoAiuto">Digita il riferimento biblico di qualsiasi brano o brani, per cercare solo in quei brani.</sys:String>
     <sys:String x:Key="RicercaBranoTutta">Tutta</sys:String>
     <sys:String x:Key="RicercaBranoAT">Antico Testamento</sys:String>
     <sys:String x:Key="RicercaBranoNT">Nuovo Testamento</sys:String>
@@ -514,9 +576,20 @@
     <sys:String x:Key="RicercaBranoLettere">Lettere</sys:String>
     <sys:String x:Key="RicercaBranoLetterePaolo">Lettere di Paolo</sys:String>
     <sys:String x:Key="RicercaBranoLettereAltri">Lettere di altri</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibri">Segnalibri:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriAiuto">Scegli uno dei gruppi esistenti di segnalibri in cui cercare.</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoAiuto">Crea un nuovo gruppo di segnalibri in cui cercare.</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoName">Digita il nome del nuovo segnalibro:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoTitolo">Nuovo segnalibro</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoRiferimento">Digita il riferimento biblico del nuovo segnalibro:</sys:String>
+    <sys:String x:Key="RicercaBranoSegnalibriNuovoRiferimentoNonValido">Il riferimento biblico non è valido.</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroSegnalibro">Segnalibro</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroRicerca">Ricerca</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroDescrizione1">Ricerca di</sys:String>
+    <sys:String x:Key="RicercaSalvaSegnalibroDescrizione2">in</sys:String>
 
     <sys:String x:Key="MostraTitolo">Mostra brano</sys:String>
-    <sys:String x:Key="MostraAiuto">Digita il riferimento del brano che vuoi mostrare e scegliere la/le versione/i della Bibbia e/o i commentari che vuoi leggere. "Alterna testi" mostra un versetto alla volta nei diversi testi scelti. Il testo viene aperto in una finestra dell'editor, dove può essere modificato, copiato o salvato.</sys:String>
+    <sys:String x:Key="MostraAiuto">Digita il riferimento del brano che vuoi mostrare e scegliere la/le versione/i della Bibbia e/o i commentari che vuoi leggere. "Alterna testi" mostra un versetto alla volta nei diversi testi scelti. Il testo viene aperto in una finestra dell'editor, dove può essere modificato, copiato o salvato. "Anche definizioni" mostra in una seconda finestra dell'editor le definizioni delle parole nel primo testo selezionato, secondo il dizionario della lingua di quel testo.</sys:String>
     <sys:String x:Key="MostraRiferimento">Versetti da mostrare:</sys:String>
     <sys:String x:Key="MostraRiferimentoAiuto">Digita qui il riferimento del brano da visualizzare, per esempio Gen 1:1-2, 1P 3:16. L'app capisce molti formati diversi per i riferimenti.</sys:String>
     <sys:String x:Key="MostraTesti">Testi da mostrare:</sys:String>
@@ -525,9 +598,15 @@
     <sys:String x:Key="MostraDeseleziona">Deseleziona tutti</sys:String>
     <sys:String x:Key="MostraAlterna">Alterna testi</sys:String>
     <sys:String x:Key="MostraAlternaAiuto">Mostra il brano un versetto dopo l'altro, e per ogni versetto tutti i testi selezionati sono visualizzati. Può essere molto lento per brani lunghi.</sys:String>
+    <sys:String x:Key="MostraDefinizioni">Anche definizioni</sys:String>
+    <sys:String x:Key="MostraDefinizioniAiuto">Mostra anche le definizioni dal dizionario corrente delle parole nel brano nel primo testo selezionato.</sys:String>
     <sys:String x:Key="MostraMostra">Mostra brano</sys:String>
     <sys:String x:Key="MostraProgressoMessaggio">Generazione del testo...</sys:String>
     <sys:String x:Key="MostraProgressoFinito">Testo creato</sys:String>
+
+    <sys:String x:Key="DefinizioniCreazione">Ricerca delle definizioni...</sys:String>
+    <sys:String x:Key="DefinizioniCreata">Definizioni trovate</sys:String>
+    <sys:String x:Key="DefinizioniTitolo">Definizioni di</sys:String>
 
     <sys:String x:Key="CreaChiaveTitolo">Crea chiave</sys:String>
     <sys:String x:Key="CreaChiaveAiuto">Una chiave è un elenco delle parole in un testo. Seleziona il testo di cui vuoi creare la chiave, e poi le altre impostazioni. Lascia il mouse sopra una parte della finestra per ulteriori informazioni sulle impostazioni.</sys:String>
@@ -552,6 +631,7 @@
     <sys:String x:Key="CreaChiaveEscludiRadiciAiuto">Se la casella è spuntata, nessuna parola di queste radici verrà elencata. (* indica le parole più comuni.)</sys:String>
     <sys:String x:Key="CreaChiaveCreaChiave">Crea Chiave</sys:String>
     <sys:String x:Key="CreaChiaveCreazione">Creazione della chiave in corso...</sys:String>
+    <sys:String x:Key="CreaChiaveCreata">Chiave creata</sys:String>
     <sys:String x:Key="CreaChiaveChiaveTitolo">Chiave di</sys:String>
 
     <sys:String x:Key="BraniSimiliTitolo">Brani simili</sys:String>
@@ -568,6 +648,41 @@
     <sys:String x:Key="BraniSimiliCreazione">Sto calcolando i brani simili...</sys:String>
     <sys:String x:Key="BraniSimiliRisultatoTitolo">Brani simili a</sys:String>
 
+    <sys:String x:Key="RaccogliInformazioniTitolo">Raccogli informazioni</sys:String>
+    <sys:String x:Key="RaccogliInformazioniAiuto">Digita una parola o un riferimento biblico e clicca il pulsante "Cerca", e verranno mostrate le informazioni nei testi installati.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniEtichetta">Parola o riferimento biblico:</sys:String>
+    <sys:String x:Key="RaccogliInformazioniEtichettaAiuto">Digita qui la parola o il riferimento biblico (che termina con una cifra) di cui vuoi raccogliere e mostrare informazioni.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniRiferimentoNonValido">Riferimento biblico non riconosciuto. Vedi "Come posso digitare un riferimento" nella Guida.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCerca">Cerca</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCercaAiuto">Dopo aver digitato una parola o un riferimento biblico, clicca qui per cercarlo.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniElencoAiuto">Dopo aver cercato una parola o un riferimento, fai doppio clic su un titolo per aprire l'elenco per quel tipo; fai clic su una voce dell'elenco per visualizzare le informazioni.</sys:String>
+    <sys:String x:Key="RaccogliInformazioniBibbia">Bibbia</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCommentario">Commentario</sys:String>
+    <sys:String x:Key="RaccogliInformazioniChiave">Chiave</sys:String>
+    <sys:String x:Key="RaccogliInformazioniSimili">Versetti simili</sys:String>
+    <sys:String x:Key="RaccogliInformazioniDefinizioni">Definizioni</sys:String>
+    <sys:String x:Key="RaccogliInformazioniRiferimenti">Riferimenti</sys:String>
+    <sys:String x:Key="RaccogliInformazioniBraniParalleli">Brani paralleli</sys:String>
+    <sys:String x:Key="RaccogliInformazioniNota">Nota</sys:String>
+    <sys:String x:Key="RaccogliInformazioniCollezione">Collezione di note</sys:String>
+    <sys:String x:Key="RaccogliInformazioniImmagine">Immagine</sys:String>
+    <sys:String x:Key="RaccogliInformazioniSegnalibro">Segnalibro</sys:String>
+    <sys:String x:Key="RaccogliInformazioniNessunaInformazione">Nessuna informazione è stata trovata su questa parola o parole.</sys:String>
+
+    <sys:String x:Key="BraniParalleliTitolo">Brani paralleli</sys:String>
+    <sys:String x:Key="BraniParalleliAiuto">Questa finestra mostra i brani paralleli di un passo biblico. Puoi selezionare un brano dall'elenco a sinistra oppure digitare e cercare il riferiemtno di un versetto. Quando un testo è visualizzato, puoi anche scegliere il brano precedente o successivo in quel libro biblico.</sys:String>
+    <sys:String x:Key="BraniParalleliPrecedenteAiuto">Brano precedente</sys:String>
+    <sys:String x:Key="BraniParalleliBraniAiuto">Seleziona un brano biblico per visualizzare i suoi brani paralleli</sys:String>
+    <sys:String x:Key="BraniParalleliSuccessivoAiuto">Brano successivo</sys:String>
+    <sys:String x:Key="BraniParalleliVersetto">Cerca un versetto:</sys:String>
+    <sys:String x:Key="BraniParalleliCerca">Ricerca</sys:String>
+    <sys:String x:Key="BraniParalleliCercaRiferimentoAiuto">Digita il riferimento di versetto biblico e clicca il pulsante. Se il versetto è presente in questa lista di passi paralleli, verrà mostrato insieme ai suoi brani paralleli.</sys:String>
+    <sys:String x:Key="BraniParalleliCercaAiuto">Clicca per cercare un riferimento di versetto</sys:String>
+    <sys:String x:Key="BraniParalleliRiferimentoNonRiconosciuto">Riferimento biblico non riconosciuto.</sys:String>
+    <sys:String x:Key="BraniParalleliRiferimentoNonTrovato">Riferimento biblico non trovato in questi brani paralleli.</sys:String>
+    <sys:String x:Key="BraniParalleliVersione">Versione della Bibbia:</sys:String>
+    <sys:String x:Key="BraniParalleliVersioneAiuto">Scegli la versione della Bibbia che vuoi visualizzare.</sys:String>
+
     <sys:String x:Key="MisureTitolo">Convertitore misure</sys:String>
     <sys:String x:Key="MisureAiuto">Sul lato sinistro, scegli l'unità da cui vuoi convertire e digita il numero di quell'unità. Sul lato destro, scegli l'unità in cui vuoi convertire e verrà mostrato il valore in quell'unità.</sys:String>
     <sys:String x:Key="MisurePesi">Pesi:</sys:String>
@@ -583,7 +698,7 @@
     <sys:String x:Key="MisureMoneteUnita">euro,lepton/spicciolo,quadrante/quattrino,asse/soldo,denaro/paga giornaliera,dramma,didramma,statere/siclo,aurei,mina,talento</sys:String>
 
     <sys:String x:Key="SintesiAvvioErrore">Non riesco ad avviare la sintesi vocale: {0}.</sys:String>
-    
+
     <sys:String x:Key="InformazioniTitolo">Informazioni su LaParola</sys:String>
     <sys:String x:Key="InformazioniMessaggio">LaParola VLPN (beta)\n\nhttps://www.laparola.net/\n\nRisorse gratuite per leggere, studiare e insegnare la Bibbia in italiano.\n\nPer informazioni sui testi installati, vedi lo Strumento Biblioteca.</sys:String>
 
@@ -594,7 +709,7 @@
     <sys:String x:Key="VoceVersetto">versetto</sys:String>
     <sys:String x:Key="VoceDal">dal versetto</sys:String>
     <sys:String x:Key="VoceAl">al versetto</sys:String>
-    <sys:String x:Key="VoceConn"> e </sys:String>
+    <sys:String x:Key="VoceConn">e</sys:String>
     <sys:String x:Key="VocePrima">Prima</sys:String>
     <sys:String x:Key="VoceSeconda">Seconda</sys:String>
     <sys:String x:Key="VoceTerza">Terza</sys:String>

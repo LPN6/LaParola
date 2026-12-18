@@ -10,11 +10,23 @@
 
     <Grid Background="#7F000000">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0"
+        <StatusBar Grid.Row="0">
+            <StatusBarItem HorizontalAlignment="Left">
+                <TextBlock x:Name="txtStatus" FontSize="12" Margin="5,0" />
+            </StatusBarItem>
+
+            <StatusBarItem HorizontalAlignment="Right" Margin="0,0,5,0">
+                <controls:HelpFlyout x:Name="HelpFlyoutControl"
+                             HelpText="{DynamicResource ImmagineAiuto}"
+                             HelpClicked="HelpFlyout_OnHelpClicked"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <ScrollViewer Grid.Row="1"
                       HorizontalScrollBarVisibility="Auto" 
                       VerticalScrollBarVisibility="Auto">
 
@@ -67,17 +79,6 @@
             </Grid>
         </ScrollViewer>
 
-        <StatusBar Grid.Row="1">
-            <StatusBarItem HorizontalAlignment="Left">
-                <TextBlock x:Name="txtStatus" FontSize="12" Margin="5,0" />
-            </StatusBarItem>
-
-            <StatusBarItem HorizontalAlignment="Right" Margin="0,0,5,0">
-                <controls:HelpFlyout x:Name="HelpFlyoutControl"
-                             HelpText="{DynamicResource ImmagineAiuto}"
-                             HelpClicked="HelpFlyout_OnHelpClicked"/>
-            </StatusBarItem>
-        </StatusBar>
     </Grid>
     
 </UserControl>

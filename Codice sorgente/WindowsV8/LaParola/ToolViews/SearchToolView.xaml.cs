@@ -1,4 +1,7 @@
-﻿using LaParola.Utilities;
+﻿using LaParola.Dialogs;
+using LaParola.Services;
+using LaParola.Utilities;
+using static LaParola.Utilities.Funzioni;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -7,11 +10,11 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Xml.Linq;
+using static LaParola.Services.AggiornaInterfaccia;
 
 namespace LaParola.ToolViews
 {
-    // TODO2 salva in lista versetti, cercare in lista versetti
-
     public partial class SearchToolView : UserControl
     {
         public SearchToolView()
@@ -42,6 +45,39 @@ namespace LaParola.ToolViews
             {
                 if (cbVersione.SelectedIndex == -1)
                     cbVersione.SelectedIndex = 0;
+            }
+        }
+
+        private IReadOnlyList<GruppoSegnalibroRiferimenti> _gruppiSegnalibri = [];
+
+        internal void AggiornaGruppiSegnalibri(IReadOnlyList<GruppoSegnalibroRiferimenti> gruppi, string? selezionaNomeOPercorso = null)
+        {
+            _gruppiSegnalibri = gruppi;
+
+            string? targetSelection = selezionaNomeOPercorso
+                ?? (cbSegnalibri.SelectedItem as GruppoSegnalibroRiferimenti)?.PercorsoFile;
+
+            List<GruppoSegnalibroRiferimenti> ordinati = [.. gruppi.OrderBy(g => g.Nome, StringComparer.CurrentCultureIgnoreCase)];
+
+            cbSegnalibri.DisplayMemberPath = nameof(GruppoSegnalibroRiferimenti.Nome);
+            cbSegnalibri.ItemsSource = ordinati;
+
+            if (!string.IsNullOrWhiteSpace(targetSelection))
+            {
+                GruppoSegnalibroRiferimenti? match = ordinati.FirstOrDefault(g =>
+                    string.Equals(g.PercorsoFile, targetSelection, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(g.Nome, targetSelection, StringComparison.CurrentCultureIgnoreCase));
+
+                if (match is not null)
+                {
+                    cbSegnalibri.SelectedItem = match;
+                    return;
+                }
+            }
+
+            if (cbSegnalibri.SelectedIndex < 0 && ordinati.Count > 0)
+            {
+                cbSegnalibri.SelectedIndex = 0;
             }
         }
 
@@ -77,12 +113,117 @@ namespace LaParola.ToolViews
             if ((tipoSelezionata & TestoTipi.Commentario) == TestoTipi.Commentario || (tipoSelezionata & TestoTipi.Bibbia) == TestoTipi.Bibbia)
             {
                 GbBrano.Visibility = Visibility.Visible;
+                chkSalvaInSegnalibri.Visibility = Visibility.Visible;
             }
             else
             {
                 GbBrano.Visibility = Visibility.Collapsed;
+                chkSalvaInSegnalibri.Visibility = Visibility.Collapsed;
             }
             PopulateWordAndRootLists();
+        }
+
+        private async void BtnNuovoSegnalibro_Click(object sender, RoutedEventArgs e)
+        {
+            InputDialog dialogNome = new(
+                prompt: (string)(Application.Current.TryFindResource("RicercaBranoSegnalibriNuovoName") ?? "Type the name of the new bookmark:"),
+                windowTitle: (string)(Application.Current.TryFindResource("RicercaBranoSegnalibriNuovoTitolo") ?? "New Bookmark"),
+                suggestion: ""
+            )
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (dialogNome.ShowDialog() != true)
+            {
+                return;
+            }
+            string nomeSL = dialogNome.InputText.Trim();
+            if (string.IsNullOrEmpty(nomeSL))
+                return;
+
+            InputDialog dialogRiferimento = new(
+                prompt: (string)(Application.Current.TryFindResource("RicercaBranoSegnalibriNuovoRiferimento") ?? "Type the Bible reference of the new bookmark:"),
+                windowTitle: (string)(Application.Current.TryFindResource("RicercaBranoSegnalibriNuovoTitolo") ?? "New Bookmark"),
+                suggestion: ""
+            )
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (dialogRiferimento.ShowDialog() != true)
+            {
+                return;
+            }
+            string riferimentoSL = dialogRiferimento.InputText.Trim();
+
+            Riferimento riferimento = MainWindow.Testi.ConvertiRiferimento(riferimentoSL);
+            if (riferimento.Count == 0)
+            {
+                string msgRiferimentoNonValido = Application.Current.TryFindResource("RicercaBranoSegnalibriNuovoRiferimentoNonValido") as string
+                            ?? "The entered Bible reference is not valid.";
+                string titoloErrore = Application.Current.TryFindResource("Errore") as string ?? "Error";
+                MessageBoxLPN.Show(Application.Current.MainWindow, msgRiferimentoNonValido, titoloErrore);
+                return;
+            }
+
+            string cartellaSegnalibri = Path.Combine(SettingsService.CartellaDati, "Segnalibri");
+            Directory.CreateDirectory(cartellaSegnalibri);
+
+            string predefinito = Application.Current.TryFindResource("RicercaSalvaSegnalibroSegnalibro") as string ?? "Bookmark";
+            string nomeFileBase = SanitizeFileName(nomeSL, predefinito);
+            string percorsoFile = Path.Combine(cartellaSegnalibri, $"{nomeFileBase}.xml");
+
+            if (File.Exists(percorsoFile))
+            {
+                int count = 1;
+                string candidato;
+                do
+                {
+                    candidato = Path.Combine(
+                        cartellaSegnalibri,
+                        $"{nomeFileBase}{count.ToString(CultureInfo.InvariantCulture)}.xml");
+                    count++;
+                } while (File.Exists(candidato));
+
+                percorsoFile = candidato;
+            }
+
+            XElement root = new("bookmarks",
+                    new XElement("name", nomeSL),
+                    new XElement("description", string.Empty));
+
+            foreach (byte[] brano in riferimento.Brani)
+            {
+                string nomeBrano = MainWindow.Testi.NormalizzaRiferimento(new Riferimento(brano));
+                string rifTesto = string.Join(" ",
+                    brano[0].ToString(CultureInfo.InvariantCulture),
+                    brano[1].ToString(CultureInfo.InvariantCulture),
+                    brano[2].ToString(CultureInfo.InvariantCulture),
+                    brano[3].ToString(CultureInfo.InvariantCulture),
+                    brano[4].ToString(CultureInfo.InvariantCulture),
+                    brano[5].ToString(CultureInfo.InvariantCulture));
+
+                root.Add(new XElement("bookmark",
+                    new XElement("name", nomeBrano),
+                    new XElement("reference", rifTesto)));
+            }
+
+            XDocument doc = new(new XDeclaration("1.0", "utf-8", null), root);
+            await File.WriteAllTextAsync(percorsoFile, doc.ToString(), Encoding.UTF8);
+
+            await CreaMenuSegnalibriAsync();
+
+            if (cbSegnalibri.ItemsSource is IEnumerable<GruppoSegnalibroRiferimenti> gruppi)
+            {
+                GruppoSegnalibroRiferimenti? match = gruppi.FirstOrDefault(g =>
+                    string.Equals(g.PercorsoFile, percorsoFile, StringComparison.OrdinalIgnoreCase));
+
+                if (match is not null)
+                {
+                    cbSegnalibri.SelectedItem = match;
+                }
+            }
         }
 
         private void Espressione_KeyUp(object sender, KeyEventArgs e)
@@ -99,24 +240,12 @@ namespace LaParola.ToolViews
         {
             string espressione = tbEspressione.Text;
             string versioneSelezionata = cbVersione.SelectedItem as string ?? "";
-            if (string.IsNullOrEmpty(versioneSelezionata) || string.IsNullOrEmpty(espressione))
-            {
-                return;
-            }
-
-            string abbVersione = MainWindow.Testi.Info(versioneSelezionata)?.Abbreviazione ?? "";
-
-            if (!String.IsNullOrEmpty(abbVersione))
-                abbVersione = " (" + abbVersione + ")";
-
-            string title = espressione + abbVersione;
-
             string branoDaRicercare = "";
             if (GbBrano.Visibility == Visibility.Collapsed || rbBrano.IsChecked == true)
             {
                 branoDaRicercare = tbBrano.Text;
             }
-            else
+            else if (rbSezione.IsChecked == true)
             {
                 int sezione = cbSezione.SelectedIndex;
                 switch (sezione)
@@ -161,6 +290,120 @@ namespace LaParola.ToolViews
                         break;
                 }
             }
+            else // rbSegnalibri
+            {
+                IReadOnlyList<string> riferimenti = (cbSegnalibri.SelectedItem as GruppoSegnalibroRiferimenti)?.Riferimenti ?? [];
+                Riferimento segnalibroComeRiferimento = new();
+                foreach (string riferimento in riferimenti)
+                {
+                    foreach (string singolo in riferimento.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        if (!TryParseRiferimento6Byte(singolo, out byte[] brano))
+                            continue;
+                        segnalibroComeRiferimento.AggiungiBrano(brano);
+                    }
+                }
+                segnalibroComeRiferimento = MainWindow.Testi.ConvertiDaStandard(segnalibroComeRiferimento, cbVersione.SelectedValue as string ?? "");
+                branoDaRicercare = MainWindow.Testi.NormalizzaRiferimento(segnalibroComeRiferimento, RiferimentoFormato.AbbreviazioneRiconosciuta);
+            }
+
+            Riferimento? versettiConFrase = await RicercaInEditorAsync(espressione, versioneSelezionata, branoDaRicercare);
+
+            if (chkSalvaInSegnalibri.Visibility != Visibility.Visible || chkSalvaInSegnalibri.IsChecked != true || versettiConFrase == null || versettiConFrase.Count == 0)
+                return;
+
+            string cartellaSegnalibri = Path.Combine(SettingsService.CartellaDati, "Segnalibri");
+            Directory.CreateDirectory(cartellaSegnalibri);
+
+            string predefinito = Application.Current.TryFindResource("RicercaSalvaSegnalibroRicerca") as string ?? "Search";
+            string nomeFileBase = SanitizeFileName(espressione, predefinito);
+
+            string percorsoFile = Path.Combine(cartellaSegnalibri, $"{nomeFileBase}.xml");
+            if (File.Exists(percorsoFile))
+            {
+                int count = 1;
+                string candidato;
+                do
+                {
+                    candidato = Path.Combine(cartellaSegnalibri, $"{nomeFileBase}{count.ToString(CultureInfo.InvariantCulture)}.xml");
+                    count++;
+                } while (File.Exists(candidato));
+
+                percorsoFile = candidato;
+            }
+
+            string desc1 = Application.Current.TryFindResource("RicercaSalvaSegnalibroDescrizione1") as string ?? "Search results for";
+            string desc2 = Application.Current.TryFindResource("RicercaSalvaSegnalibroDescrizione2") as string ?? "in";
+
+            string descrizione = string.IsNullOrWhiteSpace(branoDaRicercare)
+                ? $"{desc1} {espressione}"
+                : $"{desc1} {espressione} {desc2} {branoDaRicercare}";
+
+            XElement root = new("bookmarks",
+                new XElement("name", espressione),
+                new XElement("description", descrizione));
+
+            Riferimento braniStandard = MainWindow.Testi.ConvertiAStandard(versettiConFrase, versioneSelezionata);
+            foreach (byte[] brano in braniStandard.Brani)
+            {
+                if (brano.Length < 3)
+                    continue;
+
+                string nomeVoce = MainWindow.Testi.NormalizzaRiferimento(brano[0], brano[1], brano[2]);
+                string riferimentoTesto = string.Join(" ",
+                    brano[0].ToString(CultureInfo.InvariantCulture),
+                    brano[1].ToString(CultureInfo.InvariantCulture),
+                    brano[2].ToString(CultureInfo.InvariantCulture));
+
+                root.Add(new XElement("bookmark",
+                    new XElement("name", nomeVoce),
+                    new XElement("reference", riferimentoTesto)));
+            }
+
+            XDocument doc = new(new XDeclaration("1.0", "utf-8", null), root);
+            await File.WriteAllTextAsync(percorsoFile, doc.ToString(), Encoding.UTF8);
+
+            await CreaMenuSegnalibriAsync();
+        }
+
+        // Testi.NormalizzaRiferimentoSegnalibro fa segnalibro -> stringa
+        private static bool TryParseRiferimento6Byte(string riferimento, out byte[] brano)
+        {
+            brano = [];
+            if (string.IsNullOrWhiteSpace(riferimento))
+                return false;
+
+            string[] parti = riferimento.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parti.Length is not (3 or 6))
+                return false;
+
+            byte[] valori = new byte[parti.Length];
+            for (int i = 0; i < parti.Length; i++)
+            {
+                if (!byte.TryParse(parti[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out valori[i]))
+                    return false;
+            }
+
+            brano = valori.Length == 6
+                ? valori
+                : [valori[0], valori[1], valori[2], valori[0], valori[1], valori[2]];
+
+            return true;
+        }
+
+        public static async Task<Riferimento?> RicercaInEditorAsync(string espressione, string versioneSelezionata, string branoDaRicercare = "")
+        {
+            if (string.IsNullOrEmpty(versioneSelezionata) || string.IsNullOrEmpty(espressione))
+            {
+                return null;
+            }
+
+            string abbVersione = MainWindow.Testi.Info(versioneSelezionata)?.Abbreviazione ?? "";
+
+            if (!String.IsNullOrEmpty(abbVersione))
+                abbVersione = " (" + abbVersione + ")";
+
+            string title = espressione + abbVersione;
 
             Riferimento? versettiConFrase = null;
             try
@@ -169,15 +412,15 @@ namespace LaParola.ToolViews
             }
             catch (SearchParenthesesException)
             {
-                MessageBoxLPN.Show(Window.GetWindow(this), (string)(Application.Current.TryFindResource("RicercaErroreParentesi") ?? "The parentheses in the search expression are not balanced."), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
+                MessageBoxLPN.Show(Application.Current.MainWindow, (string)(Application.Current.TryFindResource("RicercaErroreParentesi") ?? "The parentheses in the search expression are not balanced."), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
             }
             catch (SearchBracketsException)
             {
-                MessageBoxLPN.Show(Window.GetWindow(this), (string)(Application.Current.TryFindResource("RicercaErroreParentesiQuadrate") ?? "The square brackets in the search expression are not balanced."), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
+                MessageBoxLPN.Show(Application.Current.MainWindow, (string)(Application.Current.TryFindResource("RicercaErroreParentesiQuadrate") ?? "The square brackets in the search expression are not balanced."), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
             }
             catch (SearchSyntaxErrorException ex)
             {
-                MessageBoxLPN.Show(Window.GetWindow(this), String.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("RicercaErroreSintasi") ?? "The syntax of the search expression is incorrect at about character number {0}."), ex.Message), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
+                MessageBoxLPN.Show(Application.Current.MainWindow, String.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("RicercaErroreSintasi") ?? "The syntax of the search expression is incorrect at about character number {0}."), ex.Message), (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
             }
 
             if (versettiConFrase != null)
@@ -190,6 +433,8 @@ namespace LaParola.ToolViews
 
                 App.DockingHost.SendFlowDocumentToActiveEditor(doc, title, versioneSelezionata);
             }
+
+            return versettiConFrase;
         }
 
         private void ExpWordPicker_StateChanged(object sender, RoutedEventArgs e)

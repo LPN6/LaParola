@@ -3,6 +3,7 @@ using LaParola.Dialogs;
 using LaParola.DocumentViews;
 using LaParola.Models;
 using LaParola.Utilities;
+using static LaParola.Utilities.Funzioni;
 using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Speech.Synthesis;
@@ -212,7 +213,7 @@ public partial class OptionsToolView : UserControl
         Collection<string> dizionari = MainWindow.Testi.NomiVersioni(TestoTipi.Dizionario);
         foreach (string dizionario in dizionari)
         {
-            switch (Funzioni.LinguaPrincipale(MainWindow.Testi.Info(dizionario).Lingua).ToLowerInvariant())
+            switch (LinguaPrincipale(MainWindow.Testi.Info(dizionario).Lingua).ToLowerInvariant())
             {
                 case "en":
                     ComboDizionarioInglese.Items.Add(dizionario);
@@ -970,7 +971,7 @@ public partial class OptionsToolView : UserControl
 
     private static void AggiornaDocumentiVisualizzazione()
     {
-        List<LayoutDocument>? viewers = Funzioni.ListViewerDocuments();
+        List<LayoutDocument>? viewers = ListViewerDocuments();
 
         if (viewers != null)
         {

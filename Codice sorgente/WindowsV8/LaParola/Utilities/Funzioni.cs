@@ -1,12 +1,16 @@
 ﻿using AvalonDock.Layout;
-using LaParola.ToolViews;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Xml;
 
 namespace LaParola.Utilities
 {
@@ -33,7 +37,7 @@ namespace LaParola.Utilities
         }
 
         public static bool IsLettera(char c)
-        { // anche in funzioni.cs
+        {
             return (Char.IsLetter(c) || Char.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark || (c >= '\u02be' && c <= '\u02bf')); // gli ultimi caratteri sono usati nella traslitterazione dell'ebraico
         }
 
@@ -48,7 +52,7 @@ namespace LaParola.Utilities
         }
 
         public static bool IsLetteraGreca(char c)
-        { // anche in funzioni.cs
+        {
             return ((c >= '\u0370' && c <= '\u03ff') || (c >= '\u1f00' && c <= '\u1fff'));
         }
 
@@ -58,7 +62,7 @@ namespace LaParola.Utilities
         /// <param name="lingua">Un elenco di lingue separate da una riga verticale.</param>
         /// <returns>La lingua principale.</returns>
         public static string LinguaPrincipale(string lingua)
-        { // anche in funzioni.cs, Light
+        {
             if (!string.IsNullOrEmpty(lingua))
             {
                 return SplitString(lingua, '|')[0].ToLower(CultureInfo.InvariantCulture);
@@ -67,6 +71,37 @@ namespace LaParola.Utilities
             {
                 return "";
             }
+        }
+
+        internal static string InnerTextInLingua(XmlNode nodoGenitore, string tag, string linguaInterfaccia)
+        {
+            string testoInLingua = string.Empty;
+            XmlNodeList? sottoNodi = nodoGenitore.SelectNodes(tag);
+
+            if (sottoNodi == null)
+                return testoInLingua;
+
+            foreach (XmlNode? sottoNodo in sottoNodi)
+            {
+                if (sottoNodo == null)
+                    continue;
+
+                // Cache the attribute in a local variable to satisfy the nullable flow analyzer
+                XmlAttribute? langAttr = sottoNodo.Attributes?["language"];
+                if (langAttr == null)
+                {
+                    if (string.IsNullOrEmpty(testoInLingua))
+                    {
+                        testoInLingua = sottoNodo.InnerText;
+                    }
+                }
+                else if (langAttr.Value == linguaInterfaccia)
+                {
+                    testoInLingua = sottoNodo.InnerText;
+                }
+            }
+
+            return testoInLingua;
         }
 
         public static bool RightToLeft(string lingua)
@@ -98,6 +133,137 @@ namespace LaParola.Utilities
 
             return sb.ToString();
         }
+
+        internal static void RtfInRtb(RichTextBox rtb, string testoRtf)
+        {
+            // Clear the empty paragraph entirely before loading the RTF blocks
+            rtb.Document.Blocks.Clear();
+            testoRtf = ConvertiUnicodeInRtf(MainWindow.AncoraRegEx.Replace(testoRtf, ""));
+
+            if (!string.IsNullOrEmpty(testoRtf))
+            {
+                try
+                {
+                    TextRange range = new(rtb.Document.ContentStart, rtb.Document.ContentEnd);
+                    using MemoryStream ms = new(Encoding.UTF8.GetBytes(testoRtf));
+                    range.Load(ms, DataFormats.Rtf);
+
+                    if (Services.ThemeManager.IsDark(MainWindow.settings.ThemeMode))
+                    {
+                        Brush fg = (Brush)Application.Current.FindResource("AppForegroundBrush");
+                        range.ApplyPropertyValue(TextElement.ForegroundProperty, RtfColorTransformer.GetDarkThemedBrush(fg, Brushes.White));
+                    }
+                }
+                catch //(Exception rtfEx)
+                {
+                    //Debug.WriteLine($"RTF Parsing failed: {rtfEx.Message}");
+
+                    // Fallback: Display as plain text if it fails to parse
+                    rtb.Document.Blocks.Clear();
+                    rtb.Document.Blocks.Add(new Paragraph(new Run("")));
+                }
+            }
+            else
+            {
+                rtb.Document.Blocks.Add(new Paragraph(new Run("")));
+                rtb.Focus();
+            }
+        }
+
+        public static List<string> ConvertiLink(List<string> stringheRtf, VersioneInformazioni info)
+        {
+            List<string> outStringhe = [];
+
+            foreach (string rtfString in stringheRtf)
+            {
+                outStringhe.Add(ConvertiLink(rtfString, info));
+            }
+            return outStringhe;
+        }
+
+        public static string ConvertiLink(string stringaRtf, VersioneInformazioni info)
+        {
+            if (string.IsNullOrEmpty(stringaRtf)) return "";
+
+            bool aggiungicf0 = stringaRtf.Contains("colortbl ;");
+
+            // Pattern matches: \v \'02\v0 [Anchor] \v \'03 [\'05|\'06|\'07] [Data] \'04\v0 [optional trailing delimiter space]
+            // Note: In verbatim strings (@""), the .NET Regex engine natively interprets \uXXXX escape codes.
+            //string linkPattern = @"\\v\s*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)\\v0\s?";
+            // string linkpattern = @"\\v\s*(?:\\f\d+\s*)*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)(?:\\cf\d+\s*)*\\v0\s?";
+            Regex linkRegex = RegExConvertiIperlink();
+
+            // Translate the old custom markers into standard RTF fields on the fly
+            string processedRtf = linkRegex.Replace(stringaRtf, m =>
+            {
+                string anchor = m.Groups["anchor"].Value;
+
+                // Normalize RTF hex escapes (e.g., "\'05") back to standard string representation if needed
+                string type = m.Groups["type"].Value;
+                if (type == "\\'05") type = "\u0005";
+                else if (type == "\\'06") type = "\u0006";
+                else if (type == "\\'07") type = "\u0007";
+
+                string data = m.Groups["data"].Value;
+
+                // Convertiamo le doppie barre dell'RTF in una singola barra pulita C#
+                data = data.Replace(@"\\", @"\");
+                // Convertiamo gli escape esadecimali RTF (es. \'f9 -> ù) nei rispettivi caratteri.
+                data = RegexRtf().Replace(data, match =>
+                {
+                    byte b = Convert.ToByte(match.Groups[1].Value, 16);
+                    // Encoding.Latin1 gestisce perfettamente lettere accentate occidentali (à, è, é, ì, ò, ù)
+                    return Encoding.Latin1.GetString([b]);
+                });
+                // Convert literal RTF '\u1234?' sequences into actual C# Unicode characters
+                data = RegexConvertiUnicodeCaratteri().Replace(data, match =>
+                {
+                    int code = int.Parse(match.Groups[1].Value);
+                    return ((char)code).ToString();
+                });
+
+                // Map the internal type byte to the URI schemes
+                string scheme = type switch
+                {
+                    "\u0005" => "bibbia:",
+                    "\u0006" => "nota:",
+                    "\u0007" => "filenome:",
+                    _ => ""
+                };
+
+                if (!data.Contains('\\'))
+                {
+                    if (scheme == "bibbia:" && info.VersioneDelleNote.Length > 0)
+                    {
+                        data = info.VersioneDelleNote + @"\" + data;
+                    }
+                    else if (scheme == "nota:" || scheme == "filenome:")
+                    {
+                        data = info.Nome + @"\" + data;
+                    }
+                }
+
+                // URL-encode the data payload to make it 100% safe for the WPF RTF Parser
+                data = Uri.EscapeDataString(data);
+
+                // Construct standard RTF hyperlink field code
+                // aggiungere cf0 affinché il colore del link in RTF non cancelli il colore del setter in RichTextBoxEx
+                if (aggiungicf0)
+                    return $"{{\\field{{\\*\\fldinst HYPERLINK \"{scheme}{data}\"}}{{\\fldrslt {{\\cf0 {anchor}}}}}}}";
+                else
+                    return $"{{\\field{{\\*\\fldinst HYPERLINK \"{scheme}{data}\"}}{{\\fldrslt {anchor}}}}}";
+            });
+
+            return processedRtf;
+        }
+
+        [GeneratedRegex(@"\\u(-?\d+)\??")]
+        private static partial Regex RegexConvertiUnicodeCaratteri();
+        [GeneratedRegex(@"\\'([0-9a-fA-F]{2})")]
+        private static partial Regex RegexRtf();
+        [GeneratedRegex(@"\\v\s*(?:\\f\d+\s*)*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)(?:\\cf\d+\s*)*\\v0\s?", RegexOptions.Compiled)]
+        private static partial Regex RegExConvertiIperlink();
+
 
         public static List<LayoutDocument>? ListViewerDocuments()
         {
@@ -198,10 +364,51 @@ namespace LaParola.Utilities
         }
         #endregion
 
+        internal static string DizionarioDiVersione(string versione)
+        {
+            string dizionario = "";
+            string lingua = MainWindow.Testi.Info(versione).Lingua.ToLowerInvariant();
+            if (lingua.Length > 2)
+                lingua = lingua[..2];
+            switch (lingua)
+            {
+                case "it":
+                    dizionario = MainWindow.settings.DizionarioItaliano;
+                    break;
+                case "en":
+                    dizionario = MainWindow.settings.DizionarioInglese;
+                    break;
+                //                case "es":
+                //                   dizionario = MainWindow.settings.DizionarioSpagnolo;
+                //                  break;
+                case "el":
+                    dizionario = MainWindow.settings.DizionarioGreco;
+                    break;
+                case "he":
+                case "he-t":
+                    dizionario = MainWindow.settings.DizionarioEbraico;
+                    break;
+                case "la":
+                    dizionario = MainWindow.settings.DizionarioLatino;
+                    break;
+            }
+            return dizionario;
+        }
+
+        /// <summary>
+        /// Modifica una string affinché possa essere usato come nome di un file; se non ci sono caratteri validi, usa predefinito
+        /// </summary>
+        public static string SanitizeFileName(string name, string predefinito)
+        {
+            char[] invalidChars = Path.GetInvalidFileNameChars();
+            string sanitized = new([.. name.Where(ch => !invalidChars.Contains(ch))]);
+            return string.IsNullOrWhiteSpace(sanitized) ? predefinito : sanitized.Trim();
+        }
+
         /// <summary>
         /// Aggiungi le radici delle parole ad un testo.
         /// </summary>
-        /// <param name="cartellaDeiFile">La cartella in cui si trova i file *.parole_radici con contengono le radici.</param>
+        /// <param name="cartellaDeiFile">La cartella in cui si trova i file *.parole_radici che contengono le radici.</param>
         /// <param name="linguePreferite">La lingua normale del testo (radici in questa lingua hanno preferenza sulle altre).</param>
         /// <param name="elencoParoleInVersione">Tutte le parole nel testo.</param>
         /// <param name="listaRadici">Una lista di tutte le radici usate.</param>
@@ -305,82 +512,6 @@ namespace LaParola.Utilities
             return radiceDiParola;
         }
 
-        internal static void AggiornaTestiNellInterfaccia()
-        {
-            // Find the TextGenerator and Search and Options and Concordance tools window via its ContentId and refresh its layout
-            if (Application.Current.MainWindow is MainWindow mw)
-            {
-                if (mw.FindName("Dock") is AvalonDock.DockingManager dock)
-                {
-                    LayoutAnchorable? searchAnchorable = dock.Layout.Descendents()
-                        .OfType<LayoutAnchorable>()
-                        .FirstOrDefault(a => a.ContentId == "tool.search");
-
-                    if (searchAnchorable?.Content is SearchToolView searchView)
-                    {
-                        searchView.AggiornaVersioniDisponibili();
-                    }
-
-                    LayoutAnchorable? textGenAnchorable = dock.Layout.Descendents()
-                        .OfType<LayoutAnchorable>()
-                        .FirstOrDefault(a => a.ContentId == "tool.textgen");
-
-                    if (textGenAnchorable?.Content is TextGeneratorToolView textGenView)
-                    {
-                        textGenView.AggiornaVersioniDisponibili();
-                    }
-
-                    LayoutAnchorable? creaChiaveAnchorable = dock.Layout.Descendents()
-                        .OfType<LayoutAnchorable>()
-                        .FirstOrDefault(a => a.ContentId == "tool.creachiave");
-
-                    if (creaChiaveAnchorable?.Content is CreaChiaveToolView creaChiaveView)
-                    {
-                        creaChiaveView.AggiornaVersioniDisponibili();
-                    }
-
-                    LayoutAnchorable? braniSimiliAnchorable = dock.Layout.Descendents()
-                        .OfType<LayoutAnchorable>()
-                        .FirstOrDefault(a => a.ContentId == "tool.branisimili");
-
-                    if (braniSimiliAnchorable?.Content is BraniSimiliToolView braniSimiliView)
-                    {
-                        braniSimiliView.AggiornaVersioniDisponibili();
-                    }
-
-                    LayoutDocument? opzioniDocument = dock.Layout.Descendents()
-                        .OfType<LayoutDocument>()
-                        .FirstOrDefault(a => a.ContentId == "tool.options");
-
-                    if (opzioniDocument?.Content is OptionsToolView opzioniView)
-                    {
-                        opzioniView.InitializeTextsPreferences();
-                    }
-
-                    LayoutDocument? bibliotecaDocument = dock.Layout.Descendents()
-                        .OfType<LayoutDocument>()
-                        .FirstOrDefault(a => a.ContentId == "tool.library");
-
-                    if (bibliotecaDocument?.Content is LibraryToolView bibliotecaView)
-                    {
-                        bibliotecaView.LoadLibraryData();
-                    }
-
-                    LayoutDocument? aggiungiTestiDocument = dock.Layout.Descendents()
-                        .OfType<LayoutDocument>()
-                        .FirstOrDefault(a => a.ContentId == "tool.aggiungitesti");
-
-                    if (aggiungiTestiDocument?.Content is AggiungiTesti aggiungiTestiView)
-                    {
-                        aggiungiTestiView.PopolaGriglia();
-                        aggiungiTestiView.AggiornaConteggioStato();
-                    }
-                }
-
-                mw.AggiornaMenuVisualizza();
-            }
-        }
-
         public static string StripRtf(string rtf)
         {
             if (!rtf.StartsWith("{\\rtf", StringComparison.OrdinalIgnoreCase))
@@ -391,6 +522,24 @@ namespace LaParola.Utilities
             // 1. Delete complete metadata/header groups (font tables, color tables, pictures, generator info, etc.)
             text = RegExTables().Replace(text, string.Empty);
 
+            // 2 and 3. Decode Unicode and Hex escapes
+            text = DecodeRtfEscapes(text);
+
+            // 4. Convert RTF line breaks and tabs to plain spaces/newlines
+            text = RegExACapo().Replace(text, "\n");
+            text = RegExTab().Replace(text, "\t");
+
+            // 5. Remove remaining control words (e.g., \b1, \i, \fs20)
+            text = RegExControl().Replace(text, string.Empty);
+
+            // 6. Remove remaining bare braces '{' and '}'
+            text = RegExParentesi().Replace(text, string.Empty);
+
+            return text.Trim();
+        }
+
+        internal static string DecodeRtfEscapes(string text)
+        {
             // 2. Decode Unicode escapes \uN (e.g., \u3456? or \u-10123\'3f)
             // Matches the \u number and consumes its trailing fallback character (literal char or hex escape)
             text = RegExUnicode().Replace(text, m =>
@@ -412,17 +561,7 @@ namespace LaParola.Utilities
                 return win1252.GetString([b]);
             });
 
-            // 4. Convert RTF line breaks and tabs to plain spaces/newlines
-            text = RegExACapo().Replace(text, "\n");
-            text = RegExTab().Replace(text, "\t");
-
-            // 5. Remove remaining control words (e.g., \b1, \i, \fs20)
-            text = RegExControl().Replace(text, string.Empty);
-
-            // 6. Remove remaining bare braces '{' and '}'
-            text = RegExParentesi().Replace(text, string.Empty);
-
-            return text.Trim();
+            return text;
         }
 
         internal static Encoding GetWindows1252Encoding()
@@ -454,5 +593,21 @@ namespace LaParola.Utilities
         private static partial Regex RegExControl();
         [GeneratedRegex(@"[{}]")]
         private static partial Regex RegExParentesi();
+    }
+
+    class InfoBranoParallelo
+    {
+        internal string titolo = "";
+        internal string[] brani = [];
+    }
+
+    public class InfoBraniParalleli
+    {
+        internal string nome = "";
+        internal string nomeInglese = "";
+        internal string versione = "";
+        internal string nomeFile = "";
+        internal Collection<string> nomiColonne = [];
+        internal Collection<InfoBranoParallelo> braniParalleli = [];
     }
 }

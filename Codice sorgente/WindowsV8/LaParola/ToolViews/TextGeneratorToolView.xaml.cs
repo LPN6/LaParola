@@ -13,9 +13,6 @@ namespace LaParola.ToolViews;
 
 public partial class TextGeneratorToolView : UserControl
 {
-    // TODO2 aggiungere "Con definizioni": load and save state from settings
-    //    then genitore.MostraDefinizioniInEditor(branoDaMostrare, clbVersioni.CheckedItems[0].ToString());
-    //    and in SelectedItem change:             cbDefinizioni.Enabled = (clbVersioni.CheckedItems.Count > 0 && !string.IsNullOrEmpty(Funzioni.DizionarioDiVersione(clbVersioni.CheckedItems[0].ToString())));
     // TODO2 testo può andare in una finestra editor attuale?
     // TODO2 alternare - riga addizionale da togliere
 
@@ -34,6 +31,7 @@ public partial class TextGeneratorToolView : UserControl
         AggiornaVersioniDisponibili();
 
         cbAlternare.IsChecked = MainWindow.settings.MostraAlternare;
+        cbDefinizioni.IsChecked = MainWindow.settings.MostraDefinizioni;
         MostraPulsanteStato();
     }
 
@@ -105,13 +103,6 @@ public partial class TextGeneratorToolView : UserControl
     }
 
     public ObservableCollection<VersioneItem> VersioneItems { get; } = [];
-
-    /* private void VersionCheckBox_Click(object sender, RoutedEventArgs e)
-     {
-         // Qui la property IsSelected è già aggiornata (perché UpdateSourceTrigger=PropertyChanged)
-         SaveSelectedVersions();
-         MostraPulsanteStato();
-     }*/
 
     private void ListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -278,6 +269,11 @@ public partial class TextGeneratorToolView : UserControl
         MainWindow.settings.MostraAlternare = cbAlternare.IsChecked == true;
     }
 
+    private void Definizioni_Click(object sender, RoutedEventArgs e)
+    {
+        MainWindow.settings.MostraDefinizioni = cbDefinizioni.IsChecked == true;
+    }
+
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
@@ -296,33 +292,37 @@ public partial class TextGeneratorToolView : UserControl
             return;
         }
 
-        MostraBranoInEditor(tbBrano.Text, versioni, cbAlternare.IsChecked == true);
+        await MostraBranoInEditor(tbBrano.Text, versioni, cbAlternare.IsChecked == true);
+        if (cbDefinizioni.IsChecked == true)
+        {
+            await MainWindow.MostraDefinizioniInEditorAsync(tbBrano.Text, versioni[0]);
+        }
     }
 
-    public static void MostraBranoInEditor(string riferimentoDaMostrare, string versione, bool alternare = false)
+    public static async Task MostraBranoInEditor(string riferimentoDaMostrare, string versione, bool alternare = false)
     {
-        MostraBranoInEditor(MainWindow.Testi.ConvertiRiferimento(riferimentoDaMostrare), versione, alternare);
+        await MostraBranoInEditor(MainWindow.Testi.ConvertiRiferimento(riferimentoDaMostrare), versione, alternare);
     }
 
-    public static void MostraBranoInEditor(Collection<string> noteDaMostrare, string versione, bool alternare = false)
+    public static async Task MostraBranoInEditor(Collection<string> noteDaMostrare, string versione, bool alternare = false)
     {
         Riferimento riferimentoDaMostrare = new(false);
         foreach (string nota in noteDaMostrare)
             riferimentoDaMostrare.AggiungiNotaEParole(nota, []);
-        MostraBranoInEditor(riferimentoDaMostrare, versione, alternare);
+        await MostraBranoInEditor(riferimentoDaMostrare, versione, alternare);
     }
 
-    public static void MostraBranoInEditor(string riferimentoDaMostrare, Collection<string> versioni, bool alternare=false)
+    public static async Task MostraBranoInEditor(string riferimentoDaMostrare, Collection<string> versioni, bool alternare = false)
     {
-        MostraBranoInEditor(MainWindow.Testi.ConvertiRiferimento(riferimentoDaMostrare), versioni, alternare);
+        await MostraBranoInEditor(MainWindow.Testi.ConvertiRiferimento(riferimentoDaMostrare), versioni, alternare);
     }
 
-    public static async void MostraBranoInEditor(Riferimento riferimentoDaMostrare, string versione, bool alternare=false)
+    public static async Task MostraBranoInEditor(Riferimento riferimentoDaMostrare, string versione, bool alternare = false)
     {
-        MostraBranoInEditor(riferimentoDaMostrare, [versione], alternare);
+        await MostraBranoInEditor(riferimentoDaMostrare, [versione], alternare);
     }
 
-    public static async void MostraBranoInEditor(Riferimento riferimentoDaMostrare, Collection<string> versioni, bool alternare)
+    public static async Task MostraBranoInEditor(Riferimento riferimentoDaMostrare, Collection<string> versioni, bool alternare)
     {
         string abbVersioni = "";
         foreach (string versione in versioni)
@@ -337,10 +337,10 @@ public partial class TextGeneratorToolView : UserControl
         if (!String.IsNullOrEmpty(abbVersioni))
             abbVersioni = " (" + abbVersioni[..^2] + ")";
 
-        string title = riferimentoDaMostrare.Count==0 ? (string)(Application.Current.TryFindResource("EditorTitolo") ?? "Document") : MainWindow.Testi.NormalizzaRiferimento(riferimentoDaMostrare) + abbVersioni;
+        string title = riferimentoDaMostrare.Count == 0 ? (string)(Application.Current.TryFindResource("EditorTitolo") ?? "Document") : MainWindow.Testi.NormalizzaRiferimento(riferimentoDaMostrare) + abbVersioni;
 
         string messaggio = (string)(Application.Current.TryFindResource("MostraProgressoMessaggio") ?? "Generating text...");
-        using StatusTask? statusTask = StatusService.AvviaTask(messaggio, progressBarVisibility: Visibility.Collapsed);
+        using StatusTask statusTask = StatusService.AvviaTask(messaggio, progressBarVisibility: Visibility.Collapsed);
         await Application.Current.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.Render);
         FlowDocument doc = await MainWindow.Testi.FlowDocumentBranoAsync(riferimentoDaMostrare, versioni, alternare: alternare);
         doc.Tag = versioni[0];

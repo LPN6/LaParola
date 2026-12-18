@@ -7,6 +7,9 @@
     <Compile Update="Dialogs\EsportaBiblioteca.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="DocumentViews\BraniParalleliDocumentView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="ToolViews\AggiungiTesti.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
@@ -31,10 +34,16 @@
     <Compile Update="ToolViews\CreaChiaveToolView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Update="ToolViews\InformazioniToolView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Update="ToolViews\LibraryToolView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
     <Compile Update="ToolViews\SearchToolView.xaml.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Update="ToolViews\SegnalibriToolView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
   </ItemGroup>

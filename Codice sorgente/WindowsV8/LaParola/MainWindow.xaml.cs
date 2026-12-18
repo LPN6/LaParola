@@ -1,7 +1,9 @@
 using AvalonDock;
 using AvalonDock.Layout;
 using AvalonDock.Serializer.Xml;
+using LaParola.Dialogs;
 using LaParola.DocumentViews;
+using static LaParola.Utilities.Funzioni;
 using LaParola.Models;
 using LaParola.Services;
 using LaParola.ToolViews;
@@ -9,6 +11,7 @@ using LaParola.Utilities;
 using Microsoft.Win32;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -18,6 +21,7 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Xml;
 
 /* Procedura per aggiornare il programma
  * -------------------------------------
@@ -33,7 +37,7 @@ Per app portable: caricare sul sito la cartella publish direttamente, eventualme
 Per Store: vedi https://learn.microsoft.com/en-au/windows/apps/publish/ e AI
 
 aggiorna laparola.net/programma/messaggi.json
-aggiornare programma/windows.php, program/index.php
+aggiornare programma/windowsbeta.php (programma/windows.php, program/index.php)
 aggiorna file x cd
 github codice: finestra Gitchanges: metti il numero di versione, commit; poi menu Git: Push
 github sito+codice
@@ -47,11 +51,15 @@ namespace LaParola;
 // per controllare il contenuto di un FlowDocument, System.Windows.Markup.XamlWriter.Save(finalDoc) in Immediate Window
 
 // TODO togliere tutti "var "
-// TODO2 Informazioni sul versetto/tema
+// TODO 3 volte CTRL invece di Ctrl, alcune volte Shift in Italiano
+// TODO MSS NT, se una riga ha alef, è a destra
+// TODO sempre è giustificato invece di sinistra
+
+// TODO2 Bible reference in help file (come posso digitare un riferimento) underlines but not hover or click?
 // TODO2 Regex per identificare riferimenti da Berea
-// TODO2 all'uscita con note modificate, ci vuole tanto tempo per scrivere le modifiche e chiudere il programma
 // TODO2 importare Henry come Libro dà Out of Memory errore
 // TODO2 perché parlare in lingue importato ha ipertesto (ma senza hover), ma Brani no? forse CollegaCitazioniEEscape?
+// TODO2 Westminister Leningrad, SBL con analisi grammaticale nel testo, da mostrare in dizionario e/o hover
 
 // TODO2 in TextGen, multiple versioni, hover non cambia colore; anche solo uno commentario ma con alternare
 // TODO2 rimuovere righe vuote addizionali, soprattutto in TextGen
@@ -59,7 +67,7 @@ namespace LaParola;
 // TODO2 toolbar: new, open, save (all), print, undo, redo, find, cut, copy, paste, vis bibbia, commentario, apri note, segnalibri, navigare, ricerca, mostra, (chiave), (racc info), paralleli, LQ, Misure, Gesti testi, aggiorna, opzioni,aiuto
 // available icons are listed here: https://pictogrammers.com/library/mdi/ and https://pictogrammers.github.io/@mdi/font/5.4.55/ 
 // TODO2 oppure invece di un toolbar, creare un tool "Quick Access", come in Logos
-// TODO2 right click menu for Editor and Visualizza
+// TODO2 right click menu for Editor and Visualizza; in v7 voce "Segnalibri" aggiungeva a personal.xml, meglio chiedere a quale segnalibro aggiungere (perché personal.xml non esiste), o forse a segnalibri veloci
 
 // TODO2 ApplicationCommands:
 /*| `CancelPrint` | Cancels a print job. |
@@ -136,18 +144,19 @@ namespace LaParola;
 
 public partial class MainWindow : Window
 {
-    private SearchToolView? _searchView;
+    internal SearchToolView? SearchView;
     private TextGeneratorToolView? _textGenView;
     private CreaChiaveToolView? _creaChiaveView;
     private BraniSimiliToolView? _braniSimiliView;
+    private InformazioniToolView? _informazioniView;
     private ConverterToolView? _converterView;
     private OptionsToolView? _optionsView;
     private LibraryToolView? _libraryView;
-    private ReferenceSearchToolView? _riferimentiView;
     private AggiungiTesti? _aggiungiTesti;
+    internal SegnalibriToolView? SegnalibriView;
 
     private object SearchToolViewInstance()
-        => _searchView ??= new SearchToolView();
+        => SearchView ??= new SearchToolView();
 
     private object TextGenToolViewInstance()
         => _textGenView ??= new TextGeneratorToolView();
@@ -158,6 +167,9 @@ public partial class MainWindow : Window
     private object BraniSimiliToolViewInstance()
         => _braniSimiliView ??= new BraniSimiliToolView();
 
+    private object InformazioniToolViewInstance()
+        => _informazioniView ??= new InformazioniToolView();
+
     private object ConverterToolViewInstance()
         => _converterView ??= new ConverterToolView();
 
@@ -167,11 +179,11 @@ public partial class MainWindow : Window
     private object LibraryToolViewInstance()
         => _libraryView ??= new LibraryToolView();
 
-    private object ReferenceSearchToolViewInstance()
-        => _riferimentiView ??= new ReferenceSearchToolView();
-
     private object AggiungiTestiInstance()
         => _aggiungiTesti ??= new AggiungiTesti();
+
+    private object SegnalibriToolViewInstance()
+        => SegnalibriView ??= new SegnalibriToolView();
 
     internal static Texts Testi = null!;
     internal static AppSettings settings = new();
@@ -186,6 +198,7 @@ public partial class MainWindow : Window
     public static readonly RoutedUICommand EsciCommand = new("Exit", "EsciCommand", typeof(MainWindow));
     public static readonly RoutedUICommand FindNextCommand = new("FindNext", "FindNextCommand", typeof(MainWindow));
     public static readonly RoutedUICommand ReplaceNextCommand = new("ReplaceNext", "ReplaceNextCommand", typeof(MainWindow));
+    public static readonly RoutedUICommand BookMarksModifyCommand = new("BookMarksModify", "BookMarksModifyCommand", typeof(MainWindow));
     public static readonly RoutedUICommand ImageCommand = new("Image", "ImageCommand", typeof(MainWindow));
     public static readonly RoutedUICommand LibraryCommand = new("Library", "LibraryCommand", typeof(MainWindow));
     public static readonly RoutedUICommand SearchCommand = new("Search", "SearchCommand", typeof(MainWindow));
@@ -193,14 +206,17 @@ public partial class MainWindow : Window
     public static readonly RoutedUICommand MostraCommand = new("Mostra", "MostraCommand", typeof(MainWindow));
     public static readonly RoutedUICommand CreaChiaveCommand = new("CreaChiave", "CreaChiaveCommand", typeof(MainWindow));
     public static readonly RoutedUICommand BraniSimiliCommand = new("BraniSimili", "BraniSimiliCommand", typeof(MainWindow));
+    public static readonly RoutedUICommand RaccogliInformazioniCommand = new("RaccogliInformazioni", "RaccogliInformazioniCommand", typeof(MainWindow));
     public static readonly RoutedUICommand ConverterCommand = new("Converter", "ConverterCommand", typeof(MainWindow));
     public static readonly RoutedUICommand VoiceCommand = new("Voice", "VoiceCommand", typeof(MainWindow));
     public static readonly RoutedUICommand AddTextsCommand = new("AddTexts", "AddTextsCommand", typeof(MainWindow));
     public static readonly RoutedUICommand OptionsCommand = new("Options", "OptionsCommand", typeof(MainWindow));
-    public static readonly RoutedUICommand RiferimentiCommand = new("Riferimenti", "RiferimentiCommand", typeof(MainWindow));
+    public static readonly RoutedUICommand HelpCommand = new("Help", "HelpCommand", typeof(MainWindow));
 
     internal static readonly string LPN_ANCORA = "LPN_ANCORA_";
     internal static Regex AncoraRegEx = new(LPN_ANCORA + @".*?(\d{8})");
+    // Store tuples of parsed KeyGestures and their corresponding MenuItems
+    internal readonly List<(KeyGesture Gesture, MenuItem Item)> ShortcutRegistry = [];
 
     public MainWindow(AppSettings settingsLoaded)
     {
@@ -214,12 +230,46 @@ public partial class MainWindow : Window
         Services.ThemeManager.ApplyDockTheme(Dock, settings.ThemeMode);
         App.ThemeManager.HookSystemThemeChanges(Dock, settings.ThemeMode);
 
-        MenuRiferimenti.Visibility = Visibility.Collapsed; // TODO2 rimettere
-
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
 
         StatusItemsControl.ItemsSource = Services.StatusService.Tasks;
+        // Fetch the localized base string once (e.g. "Ctrl+Shift+" or "Ctrl+Maiusc+")
+        //string baseGestureText = (string)(Application.Current.TryFindResource("ScorciatoiaCtrlShift") ?? "Ctrl+Shift+");
+        // ora Shift è sempre maesso nel menu, anche in italiano
+        string baseGestureText = "Ctrl+Shift+";
+
+        foreach (object obj in MenuVisualizzaSegnalibroImpostaVeloce.Items)
+        {
+            if (obj is MenuItem item && item.Tag is string indexS)
+            {
+                int index = Convert.ToInt32(indexS, CultureInfo.InvariantCulture);
+                // Set the localized cosmetic gesture text (e.g., "Ctrl+Shift+0" or "Ctrl+Maiusc+0")
+                item.InputGestureText = $"{baseGestureText}{index}";
+
+                // Register the physical key binding into your runtime shortcut registry
+                KeyGestureConverter kgc = new();
+                if (kgc.ConvertFromInvariantString($"Ctrl+Shift+{index}") is KeyGesture gesture)
+                {
+                    ShortcutRegistry.Add((gesture, item));
+                }
+            }
+        }
+
+        foreach (object obj in MenuVisualizzaSegnalibroVaiVeloce.Items)
+        {
+            if (obj is MenuItem item && item.Tag is string indexS)
+            {
+                int index = Convert.ToInt32(indexS, CultureInfo.InvariantCulture);
+
+                // Register the physical key binding into your runtime shortcut registry
+                KeyGestureConverter kgc = new();
+                if (kgc.ConvertFromInvariantString($"Ctrl+{index}") is KeyGesture gesture)
+                {
+                    ShortcutRegistry.Add((gesture, item));
+                }
+            }
+        }
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -239,7 +289,7 @@ public partial class MainWindow : Window
         {
             await Task.Run(() =>
             {
-                Testi = new Texts(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + Path.DirectorySeparatorChar + "LaParola" + Path.DirectorySeparatorChar);
+                Testi = new Texts(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola"));
                 Testi.AggiungiDirectory(AppContext.BaseDirectory);
                 Testi.AggiungiDirectory(Path.Combine(AppContext.BaseDirectory, "Resources"));
             });
@@ -298,12 +348,17 @@ public partial class MainWindow : Window
             UpdateEditorMenuState();
         };
 
+        App.DockingHost.ActiveViewerChanged += (_, _) =>
+        {
+            // non serve aggiorna lo stato del menu quando cambia il documento attivo (Editor o Visualizza)
+        };
+
         App.DockingHost.ActiveWindowChanged += (_, _) =>
         {
             UpdateMenuState();
         };
 
-        AggiornaMenuVisualizza();
+        AggiornaInterfaccia.AggiornaMenuVisualizza();
 
         if (Testi.NomiVersioni().Count == 0)
         {
@@ -312,16 +367,20 @@ public partial class MainWindow : Window
                 (string)(Application.Current.TryFindResource("Errore") ?? "Error"));
         }
 
+        await Task.WhenAll(
+        AggiornaInterfaccia.CreaMenuParalleliAsync(),
+        AggiornaInterfaccia.CreaMenuSegnalibriAsync());
+
         // imposta dizionari
-        if (!string.IsNullOrEmpty(settings.DizionarioInglese) && Funzioni.LinguaPrincipale(Testi.Info(settings.DizionarioInglese).Lingua) != "en")
+        if (!string.IsNullOrEmpty(settings.DizionarioInglese) && LinguaPrincipale(Testi.Info(settings.DizionarioInglese).Lingua) != "en")
             settings.DizionarioInglese = "";
-        if (!string.IsNullOrEmpty(settings.DizionarioItaliano) && Funzioni.LinguaPrincipale(Testi.Info(settings.DizionarioItaliano).Lingua) != "it")
+        if (!string.IsNullOrEmpty(settings.DizionarioItaliano) && LinguaPrincipale(Testi.Info(settings.DizionarioItaliano).Lingua) != "it")
             settings.DizionarioItaliano = "";
-        if (!string.IsNullOrEmpty(settings.DizionarioGreco) && Funzioni.LinguaPrincipale(Testi.Info(settings.DizionarioGreco).Lingua) != "el")
+        if (!string.IsNullOrEmpty(settings.DizionarioGreco) && LinguaPrincipale(Testi.Info(settings.DizionarioGreco).Lingua) != "el")
             settings.DizionarioGreco = "";
-        if (!string.IsNullOrEmpty(settings.DizionarioEbraico) && Funzioni.LinguaPrincipale(Testi.Info(settings.DizionarioEbraico).Lingua) != "he")
+        if (!string.IsNullOrEmpty(settings.DizionarioEbraico) && LinguaPrincipale(Testi.Info(settings.DizionarioEbraico).Lingua) != "he")
             settings.DizionarioEbraico = "";
-        if (!string.IsNullOrEmpty(settings.DizionarioLatino) && Funzioni.LinguaPrincipale(Testi.Info(settings.DizionarioLatino).Lingua) != "la")
+        if (!string.IsNullOrEmpty(settings.DizionarioLatino) && LinguaPrincipale(Testi.Info(settings.DizionarioLatino).Lingua) != "la")
             settings.DizionarioLatino = "";
 
         if (string.IsNullOrEmpty(settings.DizionarioInglese) && Testi.Info("International Standard Bible Encyclopedia").Lingua == "en")
@@ -344,20 +403,22 @@ public partial class MainWindow : Window
 
         if (settings.Lingua.Length >= 2 && settings.Lingua[..2].Equals("IT", StringComparison.InvariantCultureIgnoreCase))
         {
-            if (string.IsNullOrEmpty(settings.DizionarioGreco) && Funzioni.LinguaPrincipale(Testi.Info("Vocabolario del Nuovo Testamento").Lingua) == "el")
+            if (string.IsNullOrEmpty(settings.DizionarioGreco) && LinguaPrincipale(Testi.Info("Vocabolario greco-italiano").Lingua) == "el")
+                settings.DizionarioGreco = "Vocabolario greco-italiano";
+            if (string.IsNullOrEmpty(settings.DizionarioGreco) && LinguaPrincipale(Testi.Info("Vocabolario del Nuovo Testamento").Lingua) == "el")
                 settings.DizionarioGreco = "Vocabolario del Nuovo Testamento";
         }
-        if (string.IsNullOrEmpty(settings.DizionarioGreco) && Funzioni.LinguaPrincipale(Testi.Info("Strong's Greek Dictionary").Lingua) == "el")
+        if (string.IsNullOrEmpty(settings.DizionarioGreco) && LinguaPrincipale(Testi.Info("Strong's Greek Dictionary").Lingua) == "el")
             settings.DizionarioGreco = "Strong's Greek Dictionary";
-        if (string.IsNullOrEmpty(settings.DizionarioEbraico) && Funzioni.LinguaPrincipale(Testi.Info("Strong's Hebrew Dictionary").Lingua) == "he")
+        if (string.IsNullOrEmpty(settings.DizionarioEbraico) && LinguaPrincipale(Testi.Info("Strong's Hebrew Dictionary").Lingua) == "he")
             settings.DizionarioEbraico = "Strong's Hebrew Dictionary";
-        if (string.IsNullOrEmpty(settings.DizionarioLatino) && Funzioni.LinguaPrincipale(Testi.Info("Words Latin Dictionary").Lingua) == "la")
+        if (string.IsNullOrEmpty(settings.DizionarioLatino) && LinguaPrincipale(Testi.Info("Words Latin Dictionary").Lingua) == "la")
             settings.DizionarioLatino = "Words Latin Dictionary";
 
         Collection<string> dizionariTutti = Testi.NomiVersioni(TestoTipi.Dizionario);
         foreach (string dizionario in dizionariTutti)
         {
-            switch (Funzioni.LinguaPrincipale(Testi.Info(dizionario).Lingua))
+            switch (LinguaPrincipale(Testi.Info(dizionario).Lingua))
             {
                 case "en":
                     if (string.IsNullOrEmpty(settings.DizionarioInglese))
@@ -410,83 +471,50 @@ public partial class MainWindow : Window
         }
     }
 
-    public void AggiornaMenuVisualizza()
+    internal void ParalleliSubMenu_Click(object sender, EventArgs e)
     {
-        Collection<string> versioni = Testi.NomiVersioni(TestoTipi.Bibbia);
+        if (((MenuItem)sender).Tag is InfoBraniParalleli ibp)
+        {
+            ApriBraniParalleli(ibp);
+        }
+    }
 
-        if (versioni.Count == 1)
-        {
-            // CASO 1: Una sola Bibbia. Trasformiamo il menu in un pulsante diretto.
-            MenuVisualizzaBibbia.Header = versioni[0]; // Sostituisce il testo generico "Bibbia" con es. "Nuova Riveduta"
-            MenuVisualizzaBibbia.ItemsSource = null;     // Rimuove il sottomenu a tendina
-            MenuVisualizzaBibbia.Visibility = Visibility.Visible; // Ensure it's visible if it was hidden before
-        }
-        else if (versioni.Count == 0)
-        {
-            // CASO 2: Nessuna Bibbia disponibile. Nascondiamo il menu.
-            MenuVisualizzaBibbia.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            // CASO 3: Più Bibbie disponibili. Manteniamo il comportamento standard con sottomenu.
-            MenuVisualizzaBibbia.Header = ((string)(Application.Current.TryFindResource("MenuVisualizzaBibbia") ?? "_Bible")); // Reset to default generic string resource
-            MenuVisualizzaBibbia.ItemsSource = versioni;
-            MenuVisualizzaBibbia.Visibility = Visibility.Visible;
-        }
+    internal static void ApriBraniParalleli(InfoBraniParalleli ibp, int nBranoParallelo = -1)
+    {
+        App.DockingHost.OpenBraniParalleliDocument(ibp, nBranoParallelo);
+    }
 
-        Collection<string> commentari = Testi.NomiVersioni(TestoTipi.Commentario);
-        if (commentari.Count == 1)
+    internal static void SegnalibroVoce_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem voce && voce.Tag is string riferimento)
         {
-            MenuVisualizzaCommentario.Header = commentari[0]; // Sostituisce il testo generico "Bibbia" con es. "Nuova Riveduta"
-            MenuVisualizzaCommentario.ItemsSource = null;     // Rimuove il sottomenu a tendina
-            MenuVisualizzaCommentario.Visibility = Visibility.Visible; // Ensure it's visible if it was hidden before
+            SegnalibroClick(riferimento);
         }
-        else if (commentari.Count == 0)
-        {
-            MenuVisualizzaCommentario.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            MenuVisualizzaCommentario.Header = ((string)(Application.Current.TryFindResource("MenuVisualizzaCommentario") ?? "_Commentary")); // Reset to default generic string resource
-            MenuVisualizzaCommentario.ItemsSource = commentari;
-            MenuVisualizzaCommentario.Visibility = Visibility.Visible;
-        }
+    }
 
-        Collection<string> dizionari = Testi.NomiVersioni(TestoTipi.Dizionario);
-        if (dizionari.Count == 1)
-        {
-            MenuVisualizzaDizionario.Header = dizionari[0];
-            MenuVisualizzaDizionario.ItemsSource = null;
-            MenuVisualizzaDizionario.Visibility = Visibility.Visible;
-        }
-        else if (dizionari.Count == 0)
-        {
-            MenuVisualizzaDizionario.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            MenuVisualizzaDizionario.Header = ((string)(Application.Current.TryFindResource("MenuVisualizzaDizionario") ?? "_Dictionary")); // Reset to default generic string resource
-            MenuVisualizzaDizionario.ItemsSource = dizionari;
-            MenuVisualizzaDizionario.Visibility = Visibility.Visible;
-        }
+    private static void AggiungiSegnalibri(XmlNode nodo, string linguaInterfaccia, MenuItem voceMenu)
+    {
+        XmlNodeList? sottoNodi = nodo.SelectNodes("bookmark");
+        if (sottoNodi is null || sottoNodi.Count == 0)
+            return;
 
-        Collection<string> libri = Testi.NomiVersioni(TestoTipi.Libro);
-        if (libri.Count == 1)
+        //MenuItem[] vociInSottoMenu = new MenuItem[sottoNodi.Count];
+        //int i = 0;
+        foreach (XmlNode sottoNodo in sottoNodi)
         {
-            MenuVisualizzaLibro.Header = libri[0];
-            MenuVisualizzaLibro.ItemsSource = null;
-            MenuVisualizzaLibro.Visibility = Visibility.Visible;
+            MenuItem sottoVoce = new()
+            {
+                Header = InnerTextInLingua(sottoNodo, "name", linguaInterfaccia),
+                Tag = InnerTextInLingua(sottoNodo, "reference", linguaInterfaccia),
+            };
+            sottoVoce.Click += SegnalibroVoce_Click;
+            voceMenu.Items.Add(sottoVoce);
+            AggiungiSegnalibri(sottoNodo, linguaInterfaccia, sottoVoce);
+
+            //vociInSottoMenu[i] = sottoVoce;
+            //++i;
         }
-        else if (libri.Count == 0)
-        {
-            MenuVisualizzaLibro.Visibility = Visibility.Collapsed;
-        }
-        else
-        {
-            MenuVisualizzaLibro.Header = ((string)(Application.Current.TryFindResource("MenuVisualizzaLibro") ?? "_Book")); // Reset to default generic string resource
-            MenuVisualizzaLibro.ItemsSource = libri;
-            MenuVisualizzaLibro.Visibility = Visibility.Visible;
-        }
+        //voceMenu.Items.Add(vociInSottoMenu);
     }
 
     private void RestoreWindowPlacement()
@@ -568,11 +596,12 @@ public partial class MainWindow : Window
             if (id == "tool.textgen") { args.Content = TextGenToolViewInstance(); return; }
             if (id == "tool.creachiave") { args.Content = CreaChiaveToolViewInstance(); return; }
             if (id == "tool.branisimili") { args.Content = BraniSimiliToolViewInstance(); return; }
+            if (id == "tool.informazioni") { args.Content = InformazioniToolViewInstance(); return; }
             if (id == "tool.converter") { args.Content = ConverterToolViewInstance(); return; }
             if (id == "tool.options") { args.Content = OptionsToolViewInstance(); return; }
             if (id == "tool.library") { args.Content = LibraryToolViewInstance(); return; }
-            if (id == "tool.riferimenti") { args.Content = ReferenceSearchToolViewInstance(); return; }
             if (id == "tool.aggiungitesti") { args.Content = AggiungiTestiInstance(); return; }
+            if (id == "tool.segnalibri") { args.Content = SegnalibriToolViewInstance(); return; }
 
             // 2) Viewer docs: ricrea e applica placeholder state
             if (id.StartsWith("doc.viewer."))
@@ -613,19 +642,6 @@ public partial class MainWindow : Window
 
         using StringReader reader = new(settings.DockLayoutXml);
         serializer.Deserialize(reader); // supportato https://www.microsoft365.com/34ef1840-738c-4d0c-b09d-2cdf559636bd)[1](https://blog.csdn.net/qq_41375318/article/details/149233645)
-    }
-
-    internal static void CreaEditorDocument(string testo, string titolo)
-    {
-        FlowDocument doc = new()
-        {
-            FontFamily = new FontFamily("Georgia"),
-            FontSize = 15,
-            Tag = titolo
-        };
-        doc.Blocks.Clear();
-        doc.Blocks.Add(new Paragraph(new Run(testo)));
-        App.DockingHost.OpenEditorDocument(doc, titolo);
     }
 
     private void ShowLoadingOverlay(bool show)
@@ -729,6 +745,18 @@ public partial class MainWindow : Window
         newShortcut = new(ApplicationCommands.Replace, italiano ? Key.U : Key.H, ModifierKeys.Control);
         this.InputBindings.Add(newShortcut);
 
+        // MenuVisualizzaSegnalibroModifica
+        MenuVisualizzaSegnalibroModifica.InputGestureText = italiano ? "Ctrl+Shift+L" : "Ctrl+Shift+B";
+        existingBinding = this.InputBindings
+    .OfType<KeyBinding>()
+    .FirstOrDefault(b => b.Command == BookMarksModifyCommand);
+        if (existingBinding != null)
+        {
+            this.InputBindings.Remove(existingBinding);
+        }
+        newShortcut = new(BookMarksModifyCommand, italiano ? Key.L : Key.B, ModifierKeys.Control | ModifierKeys.Shift);
+        this.InputBindings.Add(newShortcut);
+
         // MenuBiblioteca
         MenuBiblioteca.InputGestureText = italiano ? "Ctrl+B" : "Ctrl+L";
         existingBinding = this.InputBindings
@@ -740,6 +768,39 @@ public partial class MainWindow : Window
         }
         newShortcut = new(LibraryCommand, italiano ? Key.B : Key.L, ModifierKeys.Control);
         this.InputBindings.Add(newShortcut);
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+
+        // Check all dynamically registered shortcuts
+        foreach ((KeyGesture gesture, MenuItem item) in ShortcutRegistry)
+        {
+            // KeyGesture.Matches automatically checks Ctrl, Alt, Shift, and the Key
+            if (gesture.Matches(this, e))
+            {
+                // Programmatically trigger the menu item's click event
+                item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+
+                // Mark the event as handled so Windows / other controls don't intercept it
+                e.Handled = true;
+                break;
+            }
+        }
+    }
+
+    internal static void CreaEditorDocument(string testo, string titolo)
+    {
+        FlowDocument doc = new()
+        {
+            FontFamily = new FontFamily("Georgia"),
+            FontSize = 15,
+            Tag = titolo
+        };
+        doc.Blocks.Clear();
+        doc.Blocks.Add(new Paragraph(new Run(testo)));
+        App.DockingHost.OpenEditorDocument(doc, titolo);
     }
 
     private void NuovoEditor_Executed(object sender, ExecutedRoutedEventArgs e) => App.DockingHost.OpenEditorDocument();
@@ -1175,6 +1236,144 @@ public partial class MainWindow : Window
         }
     }
 
+    private void MenuVisualizzaSegnalibroVeloceVai_Click(object sender, EventArgs e)
+    {
+        int numero = Convert.ToInt32(((MenuItem)sender).Tag.ToString(), CultureInfo.InvariantCulture);
+        string[] segnalibri = GetPaddedBookmarks();
+        SegnalibroClick(segnalibri[numero]);
+    }
+
+    public static void SegnalibroClick(string riferimenti3Numeri)
+    {
+        string[] rif3 = riferimenti3Numeri.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (rif3.Length < 3)
+            return;
+
+        if (!byte.TryParse(rif3[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte libro) ||
+                !byte.TryParse(rif3[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte capitolo) ||
+                !byte.TryParse(rif3[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out byte versetto))
+        {
+            return;
+        }
+
+        Riferimento riferimento = new(libro, capitolo, versetto);
+
+        ViewerDocumentView? activeViewer = App.DockingHost.GetActiveViewer();
+        if (activeViewer != null)
+        {
+            if (Testi.Info(activeViewer.Versione).Tipo == TestoTipi.Bibbia || (Testi.Info(activeViewer.Versione).Tipo & TestoTipi.Commentario) == TestoTipi.Commentario)
+            {
+                activeViewer.SpostaTesto(Testi.ConvertiDaStandard(riferimento, activeViewer.Versione));
+                App.DockingHost.ActivateDocument(activeViewer);
+                return;
+            }
+        }
+
+        string versione = VersionePerRiferimento(riferimento);
+        if (string.IsNullOrEmpty(versione))
+            return;
+
+        riferimento = Testi.ConvertiDaStandard(riferimento, versione);
+        if (riferimento.Brani.Count > 0)
+            VisualizzaBibbia(versione, riferimento.Brani[0][0], riferimento.Brani[0][1], riferimento.Brani[0][2]);
+    }
+
+    private void MenuVisualizzaSegnalibroVeloceImposta_Click(object sender, EventArgs e)
+    {
+        Riferimento? riferimento = null;
+        if (App.DockingHost.GetActiveLayoutContent()?.Content is ViewerDocumentView v)
+        {
+            string versione = v.Versione;
+            if (Testi.Info(versione).Tipo == TestoTipi.Bibbia)
+            {
+                (string? Tag, double VerseTopOffset) verseState = v.GetVersettoAttuale(true);
+                if (!string.IsNullOrEmpty(verseState.Tag))
+                {
+                    string verseTag = verseState.Tag;
+                    byte currentBook = byte.Parse(verseTag.Substring(6, 2));
+                    byte currentChapter = byte.Parse(verseTag.Substring(8, 3));
+                    byte currentVerse = byte.Parse(verseTag.Substring(11, 3));
+                    riferimento = new Riferimento(currentBook, currentChapter, currentVerse);
+                    riferimento = Testi.ConvertiAStandard(riferimento, v.Versione);
+                }
+            }
+            else if ((Testi.Info(versione).Tipo & TestoTipi.Commentario) == TestoTipi.Commentario)
+            {
+                riferimento = new Riferimento(v.Libro, v.Capitolo, v.Versetto);
+                riferimento = Testi.ConvertiAStandard(riferimento, v.Versione);
+            }
+        }
+        if (riferimento == null)
+        {
+            InputDialog dialog = new(
+                prompt: (string)(Application.Current.TryFindResource("MenuVisualizzaSegnalibroVeloceNuovo") ?? "Type the reference of the new bookmark:"),
+                windowTitle: (string)(Application.Current.TryFindResource("MenuVisualizzaSegnalibroVeloceNuovoTitolo") ?? "Set Quick Bookmark"),
+                suggestion: "")
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                string riferimentoComeTesto = dialog.InputText.Trim();
+                riferimento = Testi.ConvertiRiferimento(riferimentoComeTesto);
+            }
+            else
+            {
+                return;
+            }
+        }
+        if (riferimento == null || riferimento.Brani.Count == 0)
+            return;
+
+        string[] segnalibri = GetPaddedBookmarks();
+        int numero = Convert.ToInt32(((MenuItem)sender).Tag.ToString(), CultureInfo.InvariantCulture);
+
+        if (numero < segnalibri.Length && riferimento.Count > 0)
+        {
+            segnalibri[numero] = $"{riferimento.Brani[0][0].ToString(CultureInfo.InvariantCulture)} {riferimento.Brani[0][1].ToString(CultureInfo.InvariantCulture)} {riferimento.Brani[0][2].ToString(CultureInfo.InvariantCulture)}";
+        }
+        settings.SegnalibriVeloci = string.Join("|", segnalibri);
+    }
+
+    private void MenuVisualizzaSegnalibroVeloceVai_DropDownOpening(object sender, EventArgs e)
+    {
+        string[] segnalibri = GetPaddedBookmarks();
+        for (int i = 0; i < MenuVisualizzaSegnalibroVaiVeloce.Items.Count; ++i)
+        {
+            if (MenuVisualizzaSegnalibroVaiVeloce.Items[i] is MenuItem menuItem)
+            {
+                if (i >= segnalibri.Length || string.IsNullOrEmpty(Testi.ConvertiRiferimentoDa3Numeri(segnalibri[i])))
+                {
+                    menuItem.Header = i.ToString();
+                    menuItem.IsEnabled = false;
+                }
+                else
+                {
+                    string refText = i < segnalibri.Length ? Testi.NormalizzaRiferimentoSegnalibro(segnalibri[i]) : string.Empty;
+                    menuItem.Header = $"{i} ({refText})";
+                    menuItem.IsEnabled = true;
+                }
+            }
+        }
+    }
+
+    // Helper to guarantee the bookmark array always has 10 slots (0-9)
+    private static string[] GetPaddedBookmarks()
+    {
+        string[] segnalibri = settings.SegnalibriVeloci?.Split(['|'], StringSplitOptions.None) ?? [];
+        if (segnalibri.Length < 10)
+        {
+            Array.Resize(ref segnalibri, 10);
+        }
+        return segnalibri;
+    }
+
+    private void BookMarksModify_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        App.DockingHost.ShowTool("tool.segnalibri");
+    }
+
     private void Image_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         {
@@ -1248,7 +1447,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void ApriNomeImmagini(string[] fileDaAprire)
+    public static void ApriNomeImmagini(string[] fileDaAprire)
     {
         if (fileDaAprire == null || fileDaAprire.Length == 0)
             return;
@@ -1308,6 +1507,14 @@ public partial class MainWindow : Window
         App.DockingHost.ShowTool("tool.branisimili");
     }
 
+    private void RaccogliInformazioni_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (Testi == null)
+            return; // oppure mostra un messaggio / lascia l’overlay attivo
+
+        App.DockingHost.ShowTool("tool.informazioni");
+    }
+
     private void Converter_Executed(object sender, ExecutedRoutedEventArgs e) => App.DockingHost.ShowTool("tool.converter");
 
     private void Riferimenti_Executed(object sender, ExecutedRoutedEventArgs e) => App.DockingHost.ShowTool("tool.riferimenti");
@@ -1359,12 +1566,9 @@ public partial class MainWindow : Window
         App.DockingHost.ShowTool("tool.options");
     }
 
-    private void Assistenza_Click(object sender, RoutedEventArgs e)
+    private void Assistenza_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (e.Source == sender)
-        {
-            MostraGuida();
-        }
+        MostraGuida();
     }
 
     internal static void MostraGuida(string sezione = "")
@@ -1594,7 +1798,7 @@ public partial class MainWindow : Window
                         }
                     }
 
-                    await ApriNotaInEditor(nomeLink, collezioneNuovaNota);
+                    await ApriNotaInEditorAsync(nomeLink, collezioneNuovaNota);
                 }
                 break;
             case 3:
@@ -1624,7 +1828,7 @@ public partial class MainWindow : Window
                                     nomeLink = fileTrovati[0];
                                 else
                                 { // proviamo anche nella sottocartella con lo stesso nome della collezione
-                                    string[] fileTrovatiSotto = Directory.GetFiles(percorso + Path.DirectorySeparatorChar + Path.GetFileNameWithoutExtension(nomeDelFileDellaCollezione), nomeLink + ".*");
+                                    string[] fileTrovatiSotto = Directory.GetFiles(Path.Combine(percorso, Path.GetFileNameWithoutExtension(nomeDelFileDellaCollezione)), nomeLink + ".*");
                                     if (fileTrovatiSotto.Length > 0)
                                         nomeLink = fileTrovatiSotto[0];
                                 }
@@ -1653,7 +1857,7 @@ public partial class MainWindow : Window
                 {
                     try
                     {
-                        string[] fileTrovati = Directory.GetFiles(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + Path.DirectorySeparatorChar + "LaParola", nomeLink + ".*");
+                        string[] fileTrovati = Directory.GetFiles(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola"), nomeLink + ".*");
                         if (fileTrovati.Length > 0)
                             nomeLink = fileTrovati[0];
                     }
@@ -1693,7 +1897,7 @@ public partial class MainWindow : Window
                 {
                     try
                     {
-                        Funzioni.AprilFileOUrl(nomeLink, true);
+                        AprilFileOUrl(nomeLink, true);
                     }
                     catch (Exception exc)
                     {
@@ -1724,7 +1928,7 @@ public partial class MainWindow : Window
         // se la parola è greca/ebraica in un testo in un'altra lingua, usa il dizionario appropriato
         // anche la radice della parola deve essere cercata nel dizionario greco/ebraico, non nella nomeVersione del testo
         char primaLettera = voce[0];
-        if (Funzioni.IsLetteraGreca(primaLettera))
+        if (IsLetteraGreca(primaLettera))
             dizionario = settings.DizionarioGreco;
         else if ((primaLettera >= '\u0591' && primaLettera <= '\u05ff') || (primaLettera >= '\ufb1e' && primaLettera <= '\u5b4f'))
             dizionario = settings.DizionarioEbraico;
@@ -1782,7 +1986,7 @@ public partial class MainWindow : Window
                 }
 
                 primaLettera = (!string.IsNullOrEmpty(voce) ? voce[0] : (char)0);
-                if (Funzioni.IsLetteraGreca(primaLettera))
+                if (IsLetteraGreca(primaLettera))
                     dizionario = settings.DizionarioGreco;
                 else if ((primaLettera >= '\u0591' && primaLettera <= '\u05ff') || (primaLettera >= '\ufb1e' && primaLettera <= '\u5b4f'))
                     dizionario = settings.DizionarioEbraico;
@@ -1799,10 +2003,10 @@ public partial class MainWindow : Window
         if (string.IsNullOrEmpty(dizionario) || string.IsNullOrEmpty(voce))
             return;
 
-        _ = ApriNotaInEditor(voce, dizionario);
+        _ = ApriNotaInEditorAsync(voce, dizionario);
     }
 
-    internal static async Task ApriNotaInEditor(string titoloNota, string collezioneNuovaNota)
+    internal static async Task ApriNotaInEditorAsync(string titoloNota, string collezioneNuovaNota)
     {
         Riferimento riferimentoNota;
         string titoloToolbar;
@@ -1827,9 +2031,146 @@ public partial class MainWindow : Window
         App.DockingHost.SendFlowDocumentToActiveEditor(doc, titoloToolbar + " (" + abbVersione + ")", collezioneNuovaNota);
     }
 
+    internal static async Task MostraDefinizioniInEditorAsync(string brano, string versione)
+    {
+        string statusMsg = (string)(Application.Current.TryFindResource("DefinizioniCreazione") ?? "Finding the definitions...");
+        string dizionario = DizionarioDiVersione(versione);
+
+        using StatusTask status = StatusService.AvviaTask(statusMsg, isIndeterminate: true);
+
+        SearchResult searchResult = await Task.Run(() => EseguiRicercaDefinizioni(
+                    brano,
+                    versione/*,
+                    statusMsg,
+                    status*/
+                ));
+        
+        string testoRtf = CreaTestoDefinizioni(searchResult.Parole, searchResult.Apparenze, versione, dizionario);
+
+        string titoloFinestra = (string)(Application.Current.TryFindResource("DefinizioniTitolo") ?? "Definitions of") + " ";
+        if (string.IsNullOrEmpty(brano))
+            titoloFinestra += MainWindow.Testi.Info(versione).Abbreviazione;
+        else
+            titoloFinestra += brano + " (" + MainWindow.Testi.Info(versione).Abbreviazione + ") ";
+
+        //testoRtf = ConvertiLink(testoRtf, Testi.Info(versione));
+        FlowDocument doc = Texts.LoadRtfToFlowDocumentOnUiThread(testoRtf);
+        
+        Brush fg = (Brush)Application.Current.FindResource("AppForegroundBrush");
+        RtfColorTransformer.ApplyThemeToDocument(doc, true, fg, true);
+
+        App.DockingHost.SendFlowDocumentToActiveEditor(doc, titoloFinestra, versione);
+
+        status.Update((string)(Application.Current.TryFindResource("DefinizioniCreata") ?? "Definitions found"), 100.0);
+        await Task.Delay(5000); // lasciare il messaggio, poi scompare dopo 5 secondi
+    }
+
+    private record SearchResult(string[] Parole, Riferimento[] Apparenze);
+
+    private static SearchResult EseguiRicercaDefinizioni(string brano, string versione/*, string statusMsg, StatusTask status*/)
+    {
+        int nParole = MainWindow.Testi.Parole(versione).Length;
+        string[] parole = new string[nParole];
+        Array.Copy(MainWindow.Testi.Parole(versione), parole, nParole);
+
+        Riferimento[] apparenze = new Riferimento[nParole];
+        Riferimento riferimentoBrano = MainWindow.Testi.ConvertiRiferimento(brano);
+
+        //string ricercaMsg = (string)(Application.Current.TryFindResource("DefinizioniRicerca") ?? "Searching for");
+
+        for (int i = 0; i < nParole; ++i)
+        {
+            apparenze[i] = MainWindow.Testi.RicercaParolaInBrano(parole[i], riferimentoBrano, versione);
+            /*  if (i % 100 == 0 || i == nParole - 1)
+              {
+                  double percent = (double)i / nParole * 100.0;
+                  status.Update($"{ricercaMsg} {parole[i]}", percent);
+              }*/
+        }
+
+        Array.Sort(apparenze, parole, new Riferimento());
+        return new SearchResult(parole, apparenze);
+    }
+
+    private static string CreaTestoDefinizioni(string[] parole, Riferimento[] apparenze, string versione, string dizionario)
+    {
+        string testo = string.Empty;
+        int nParole = parole.Length;
+
+        if (string.IsNullOrEmpty(dizionario))
+            return testo;
+
+        // Safe to instantiate RichTextBoxEx here on the UI thread
+        RichTextBoxEx rtb = new();
+        bool primaParola = true;
+        string intestazione = MainWindow.Testi.RtfIntestazione() + @"\par{\fs" + Convert.ToString(Convert.ToInt32(MainWindow.Testi.Formato.FontDimensione * 2 + 2), CultureInfo.InvariantCulture) + @"\b ";
+        List<string> radiciMostrate = new(nParole);
+
+        for (int i = 0; i < nParole; ++i)
+        {
+            if (apparenze[i].Count == 0)
+                continue;
+
+            string testoNota = string.Empty;
+            string titoloNota = string.Empty;
+
+            string radice = MainWindow.Testi.RadiceDiParola(parole[i], versione);
+            if (!string.IsNullOrEmpty(radice))
+            {
+                int nRadice = radiciMostrate.IndexOf(radice);
+                if (nRadice < 0)
+                {
+                    testoNota = MainWindow.Testi.GetNotaTesto(radice, dizionario);
+                    radiciMostrate.Add(radice);
+                    if (string.IsNullOrEmpty(testoNota))
+                    {
+                        testoNota = MainWindow.Testi.GetNotaTesto(parole[i], dizionario);
+                        titoloNota = parole[i];
+                    }
+                    else
+                    {
+                        titoloNota = radice;
+                    }
+                }
+            }
+            else
+            {
+                testoNota = MainWindow.Testi.GetNotaTesto(parole[i], dizionario);
+                titoloNota = parole[i];
+            }
+
+            if (string.IsNullOrEmpty(testoNota))
+                continue;
+
+            if (primaParola)
+            {
+                rtb.Rtf = MainWindow.Testi.RtfIntestazione() + @"{\fs" + Convert.ToString(Convert.ToInt32(MainWindow.Testi.Formato.FontDimensione * 2 + 2), CultureInfo.InvariantCulture) + @"\b " + titoloNota + @"\par}\par}";
+                primaParola = false;
+            }
+            else
+            {
+                rtb.AggiungiRtf(intestazione + titoloNota + @"}\par}");
+            }
+
+            testoNota = ConvertiLink(testoNota, Testi.Info(dizionario));
+            try
+            {
+                rtb.AggiungiRtf(testoNota);
+            }
+            catch
+            {
+                rtb.AppendText(testoNota);
+            }
+        }
+
+        if (!string.IsNullOrEmpty(rtb.Text))
+            testo = rtb.Rtf;
+        return testo;
+    }
+
     internal static (string versioneDaUtilizzare, Riferimento riferimento) VersionePerLinkBibbia(string nomeLink)
     {
-        string versioneDaUtilizzare = "";
+        string versioneDaUtilizzare = string.Empty;
         if (nomeLink.IndexOf('\\') > 0) // in questo modo, è possibile creare un link "Nuova Riveduta\#010010010000-01001002000"
         {
             versioneDaUtilizzare = nomeLink[..nomeLink.IndexOf('\\')];
@@ -1838,6 +2179,20 @@ public partial class MainWindow : Window
         string riftestuale = Testi.ConvertiTitoloNotaARiferimento(nomeLink);
         Riferimento riferimento = Testi.ConvertiRiferimento(riftestuale);
 
+        if (string.IsNullOrEmpty(versioneDaUtilizzare))
+        {
+            versioneDaUtilizzare = VersionePerRiferimento(riferimento);
+        }
+
+        if (!string.IsNullOrEmpty(versioneDaUtilizzare))
+            riferimento = Testi.ConvertiDaStandard(riferimento, versioneDaUtilizzare);
+
+        return (versioneDaUtilizzare, riferimento);
+    }
+
+    internal static string VersionePerRiferimento(Riferimento riferimento)
+    {
+        string versioneDaUtilizzare = "";
         if (riferimento.Count > 0)
         {
             string versioneDaProvare;
@@ -1847,7 +2202,15 @@ public partial class MainWindow : Window
                 // controlliamo che il capitolo esista, per casi come Dan 13
                 try
                 {
-                    if (Testi.CapitoliInLibro(riferimento.Brani[0][0], versioneDaProvare) >= riferimento.Brani[0][1])
+                    foreach (byte[] brano in riferimento.Brani)
+                    {
+                        if (Testi.CapitoliInLibro(brano[0], versioneDaProvare) < brano[1])
+                        {
+                            versioneDaProvare = "";
+                            break;
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(versioneDaProvare))
                         versioneDaUtilizzare = versioneDaProvare;
                 }
                 catch { } // se testo non esiste più, o è ""
@@ -1857,7 +2220,15 @@ public partial class MainWindow : Window
                 versioneDaProvare = settings.BibbiaPreferita2;
                 try
                 {
-                    if (Testi.CapitoliInLibro(riferimento.Brani[0][0], versioneDaProvare) >= riferimento.Brani[0][1])
+                    foreach (byte[] brano in riferimento.Brani)
+                    {
+                        if (Testi.CapitoliInLibro(brano[0], versioneDaProvare) < brano[1])
+                        {
+                            versioneDaProvare = "";
+                            break;
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(versioneDaProvare))
                         versioneDaUtilizzare = versioneDaProvare;
                 }
                 catch { } // se testo non esiste più, o è ""
@@ -1867,7 +2238,15 @@ public partial class MainWindow : Window
                 versioneDaProvare = settings.BibbiaPreferita3;
                 try
                 {
-                    if (Testi.CapitoliInLibro(riferimento.Brani[0][0], versioneDaProvare) >= riferimento.Brani[0][1])
+                    foreach (byte[] brano in riferimento.Brani)
+                    {
+                        if (Testi.CapitoliInLibro(brano[0], versioneDaProvare) < brano[1])
+                        {
+                            versioneDaProvare = "";
+                            break;
+                        }
+                    }
+                    if (!string.IsNullOrEmpty(versioneDaProvare))
                         versioneDaUtilizzare = versioneDaProvare;
                 }
                 catch { } // se testo non esiste più, o è ""
@@ -1884,21 +2263,11 @@ public partial class MainWindow : Window
             }
             if (versioneDaUtilizzare == "")
             {
-                versioneDaProvare = Testi.UltimaBibbiaCompleta;
-                try
-                {
-                    if (Testi.CapitoliInLibro(riferimento.Brani[0][0], versioneDaProvare) >= riferimento.Brani[0][1])
-                        versioneDaUtilizzare = versioneDaProvare;
-                }
-                catch { } // se testo non esiste più, o è ""
+                versioneDaUtilizzare = Testi.UltimaBibbiaCompleta;
             }
         }
         if (versioneDaUtilizzare == "" && Testi.NomiVersioni(TestoTipi.Bibbia).Count > 0)
             versioneDaUtilizzare = Testi.NomiVersioni(TestoTipi.Bibbia)[0];
-
-        if (versioneDaUtilizzare != "")
-            riferimento = Testi.ConvertiDaStandard(riferimento, versioneDaUtilizzare);
-
-        return (versioneDaUtilizzare, riferimento);
+        return versioneDaUtilizzare;
     }
 }

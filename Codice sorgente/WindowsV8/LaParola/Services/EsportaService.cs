@@ -43,7 +43,7 @@ namespace LaParola.Services
                 string defaultDirectory = MainWindow.settings.UltimaCartellaEsportareFile;
                 if (string.IsNullOrEmpty(defaultDirectory))
                 {
-                    defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + Path.DirectorySeparatorChar + "LaParola" + Path.DirectorySeparatorChar;
+                    defaultDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "LaParola");
                 }
                 if (!Path.Exists(defaultDirectory))
                 {
@@ -53,7 +53,7 @@ namespace LaParola.Services
                     }
                     catch
                     {
-                        defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + Path.DirectorySeparatorChar;
+                        defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
                     }
                 }
 
@@ -86,7 +86,7 @@ namespace LaParola.Services
             {
                 string defaultDirectory = MainWindow.settings.UltimaCartellaEsportareCartella;
                 if (string.IsNullOrEmpty(defaultDirectory))
-                    defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + Path.DirectorySeparatorChar + "LaParola" + Path.DirectorySeparatorChar;
+                    defaultDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + "LaParola");
                 if (!Path.Exists(defaultDirectory))
                 {
                     try
@@ -95,7 +95,7 @@ namespace LaParola.Services
                     }
                     catch
                     {
-                        defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) + Path.DirectorySeparatorChar;
+                        defaultDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
                     }
                 }
 
@@ -135,11 +135,11 @@ namespace LaParola.Services
             {
                 if ((infoVersione.Tipo & TestoTipi.Bibbia) == TestoTipi.Bibbia)
                 {
-                    TextGeneratorToolView.MostraBranoInEditor(MainWindow.Testi.LibriAbbreviazioniRiconosciute.Abbreviazione(1)+"-"+ MainWindow.Testi.LibriAbbreviazioniRiconosciute.Abbreviazione(73), infoVersione.Nome);
+                    await TextGeneratorToolView.MostraBranoInEditor(MainWindow.Testi.LibriAbbreviazioniRiconosciute.Abbreviazione(1) + "-" + MainWindow.Testi.LibriAbbreviazioniRiconosciute.Abbreviazione(73), infoVersione.Nome);
                 }
                 else
                 {
-                    TextGeneratorToolView.MostraBranoInEditor(MainWindow.Testi.NotePrimaOrdinate(infoVersione.Nome, true), infoVersione.Nome);
+                    await TextGeneratorToolView.MostraBranoInEditor(MainWindow.Testi.NotePrimaOrdinate(infoVersione.Nome, true), infoVersione.Nome);
                 }
             }
         }
@@ -184,7 +184,7 @@ namespace LaParola.Services
                 if (!string.IsNullOrEmpty(versione.Lingua))
                     righeDati.Add("Lingua=" + versione.Lingua);
                 if (!string.IsNullOrEmpty(versione.VersioneDelleNote))
-                     righeDati.Add("VersioneDelleNote=" + versione.VersioneDelleNote);
+                    righeDati.Add("VersioneDelleNote=" + versione.VersioneDelleNote);
                 if (!string.IsNullOrEmpty(versione.Descrizione))
                     righeDati.Add("Descrizione=" + versione.Descrizione);
                 await File.WriteAllLinesAsync(Path.ChangeExtension(nomeFile, ".laparolainfo"), [.. righeDati], Encoding.UTF8);
@@ -1392,7 +1392,7 @@ namespace LaParola.Services
             int nNota = 0;
             foreach (string nota in note)
             {
-                await File.WriteAllTextAsync(Path.Combine(cartella , nota.Replace("?", "").Replace(":", "-").Replace("\"", "'") + ".rtf"), MainWindow.Testi.GetNotaTesto(nota, info.Nome));
+                await File.WriteAllTextAsync(Path.Combine(cartella, nota.Replace("?", "").Replace(":", "-").Replace("\"", "'") + ".rtf"), MainWindow.Testi.GetNotaTesto(nota, info.Nome));
                 ++nNota;
                 progress?.Report((nNota / numeroNote) * 100.0);
             }

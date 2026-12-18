@@ -10,6 +10,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Xml.Linq;
+using static LaParola.Services.AggiornaInterfaccia;
 
 namespace LaParola.ToolViews
 {
@@ -33,7 +34,7 @@ namespace LaParola.ToolViews
             _vistaTesti.Filter = FiltraElemento;
             GridTesti.ItemsSource = _vistaTesti;
 
-            _directoryDownload = Path.GetDirectoryName(SettingsService.SettingsPath) + Path.DirectorySeparatorChar;
+            _directoryDownload = SettingsService.CartellaDati;
         }
 
         /// <summary>
@@ -115,7 +116,9 @@ namespace LaParola.ToolViews
         internal void PopolaGriglia()
         {
             bool isItaliano = MainWindow.settings?.Lingua?.StartsWith("it", StringComparison.OrdinalIgnoreCase) ?? true;
-            HashSet<string> tipiAmmessi = new(StringComparer.OrdinalIgnoreCase) { "Bibbia", "commentario", "dizionario", "libro" };
+            // TODO2 letture
+            //HashSet<string> tipiAmmessi = new(StringComparer.OrdinalIgnoreCase) { "Bibbia", "commentario", "dizionario", "libro", "parallelo","segnalibro","lettura" };
+            HashSet<string> tipiAmmessi = new(StringComparer.OrdinalIgnoreCase) { "Bibbia", "commentario", "dizionario", "libro", "parallelo", "segnalibro" };
 
             _listaTesti.Clear();
 
@@ -135,8 +138,46 @@ namespace LaParola.ToolViews
                 string versioneRemota = f.Element("versione")?.Value ?? "";
                 List<string> urls = [.. f.Elements("url").Select(x => x.Value.Trim()).Where(x => !string.IsNullOrEmpty(x))];
 
-                bool giaInstallato = MainWindow.Testi?.VersioneEsiste(componente) ?? false;
-                string versioneInstallata = giaInstallato ? (MainWindow.Testi?.Info(componente)?.Versione ?? "0.0") : "";
+                bool giaInstallato = false;
+                string versioneInstallata = "";
+                string nomeFile = "";
+                if (tipo == "parallelo")
+                {
+                    foreach (MenuItem voce in AggiornaInterfaccia.menuBraniParalleli)
+                    {
+                        if (((InfoBraniParalleli)voce.Tag).nomeInglese == componente)
+                        {
+                            giaInstallato = true;
+                            versioneInstallata = ((InfoBraniParalleli)voce.Tag).versione;
+                            nomeFile = ((InfoBraniParalleli)voce.Tag).nomeFile;
+                            break;
+                        }
+                    }
+                }
+                else if (tipo == "segnalibro")
+                {
+                    foreach (SegnalibroFileData voce in AggiornaInterfaccia.menuSegnalibri)
+                    {
+                        string[] tagInfo = (voce.Tag as string ?? string.Empty)
+                            .Split('|', StringSplitOptions.RemoveEmptyEntries);
+
+                        if (tagInfo.Length < 3) continue;
+
+                        if (Path.GetFileNameWithoutExtension(tagInfo[0]) == componente)
+                        //if (tagInfo[2] == componente) // nomeInglese non corrisponde al nome in aggiorna.xml, invece pathname
+                        {
+                            giaInstallato = true;
+                            versioneInstallata = tagInfo[1];
+                            nomeFile = tagInfo[0];
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    giaInstallato = MainWindow.Testi?.VersioneEsiste(componente) ?? false;
+                    versioneInstallata = giaInstallato ? (MainWindow.Testi?.Info(componente)?.Versione ?? "0.0") : "";
+                }
 
                 // Flag if an update is available for installed text
                 bool haAggiornamento = giaInstallato && UpdateService.IsNuovaVersioneDisponibile(versioneInstallata, versioneRemota);
@@ -146,7 +187,8 @@ namespace LaParola.ToolViews
                 {
                     Componente = componente,
                     Nome = nome,
-                    Tipo = tipo,
+                    NomeFile = nomeFile,
+                    Tipo = TraduciTipo(tipo),
                     Versione = versioneRemota,
                     VersioneInstallata = versioneInstallata,
                     HaAggiornamentoDisponibile = haAggiornamento,
@@ -166,7 +208,22 @@ namespace LaParola.ToolViews
                 "commentario" => 2,
                 "dizionario" => 3,
                 "libro" => 4,
+                "parallelo" => 5,
+                "segnalibro" => 6,
+                "lettura" => 7,
                 _ => 99
+            };
+
+            static string TraduciTipo(string tipo) => tipo.ToLowerInvariant() switch
+            {
+                "bibbia" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoBibbia") ?? "Bible"),
+                "commentario" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoCommentario") ?? "Commentary"),
+                "dizionario" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoDizionario") ?? "Dictionary"),
+                "libro" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoLibro") ?? "Book"),
+                "parallelo" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoParallelo") ?? "Parallel Passages"),
+                "segnalibro" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoSegnalibro") ?? "Bookmarks"),
+                "lettura" => (string)(Application.Current.TryFindResource("AggiungiTestiTipoLettura") ?? "Daily Readings"),
+                _ => tipo
             };
 
             IOrderedEnumerable<ItemTestoViewModel> testiOrdinati = _listaTesti.ToList()
@@ -307,8 +364,19 @@ namespace LaParola.ToolViews
                             item.DaScaricare = false;
 
                             status.Update(string.Format((string)(Application.Current.TryFindResource("AggiungiTestiInstallazioneInstallazioneInCorso") ?? "Installing {0}"), item.Nome));
-                            MainWindow.Testi.AggiungiTesto(percorso, 0);
-                            Funzioni.AggiornaTestiNellInterfaccia();
+                            if (item.Tipo == (string)(Application.Current.TryFindResource("AggiungiTestiTipoParallelo") ?? "Parallel Passages"))
+                            {
+                                await AggiornaInterfaccia.CreaMenuParalleliAsync();
+                            }
+                            if (item.Tipo == (string)(Application.Current.TryFindResource("AggiungiTestiTipoSegnalibro") ?? "Bookmarks"))
+                            {
+                                await AggiornaInterfaccia.CreaMenuSegnalibriAsync();
+                            }
+                            else // Bibbia o collezione di note
+                            {
+                                MainWindow.Testi.AggiungiTesto(percorso, 0);
+                                AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
+                            }
                             status.Update(string.Format((string)(Application.Current.TryFindResource("AggiungiTestiInstallazioneInstallazioneCompletata") ?? "Installation of {0} completed"), item.Nome), percent: 100);
                         }
                         else
@@ -338,20 +406,39 @@ namespace LaParola.ToolViews
             {
                 string primoPercorsoFile = "";
 
-                for (int i = 0; i < item.Urls.Count; i++)
+                if (item.Tipo == (string)(Application.Current.TryFindResource("AggiungiTestiTipoParallelo") ?? "Parallel Passages"))
                 {
-                    if (item.HaAggiornamentoDisponibile)
-                    {
-                        MainWindow.Testi.CancellaTesto(item.Componente);
-                    }
-
-                    string url = item.Urls[i];
-                    string percorso = await UpdateService.ScaricaEInstallaFileAsync(url, _directoryDownload);
-
-                    if (string.IsNullOrEmpty(percorso)) return "";
-                    if (i == 0) primoPercorsoFile = percorso;
-
+                    Directory.CreateDirectory(Path.Combine(_directoryDownload, "paralleli"));
+                    if (item.NomeFile != null && File.Exists(item.NomeFile))
+                        File.Delete(item.NomeFile);
+                    primoPercorsoFile = await UpdateService.ScaricaEInstallaFileAsync(item.Urls.FirstOrDefault() ?? "", Path.Combine(_directoryDownload, "paralleli"));
                     await Task.Delay(150);
+                }
+                if (item.Tipo == (string)(Application.Current.TryFindResource("AggiungiTestiTipoSegnalibro") ?? "Bookmarks"))
+                {
+                    Directory.CreateDirectory(Path.Combine(_directoryDownload, "segnalibri"));
+                    if (item.NomeFile != null && File.Exists(item.NomeFile))
+                        File.Delete(item.NomeFile);
+                    primoPercorsoFile = await UpdateService.ScaricaEInstallaFileAsync(item.Urls.FirstOrDefault() ?? "", Path.Combine(_directoryDownload, "segnalibri"));
+                    await Task.Delay(150);
+                }
+                else // Bibbia o collezione di note
+                {
+                    for (int i = 0; i < item.Urls.Count; i++)
+                    {
+                        if (item.HaAggiornamentoDisponibile)
+                        {
+                            MainWindow.Testi.CancellaTesto(item.Componente);
+                        }
+
+                        string url = item.Urls[i];
+                        string percorso = await UpdateService.ScaricaEInstallaFileAsync(url, _directoryDownload);
+
+                        if (string.IsNullOrEmpty(percorso)) return "";
+                        if (i == 0) primoPercorsoFile = percorso;
+
+                        await Task.Delay(150);
+                    }
                 }
 
                 return primoPercorsoFile;
@@ -410,6 +497,7 @@ namespace LaParola.ToolViews
         public List<string> Urls { get; set; } = [];
         public string Dimensione { get; set; } = "";
         public string Lingua { get; set; } = "";
+        public string NomeFile { get; set; } = "";
 
         public bool HaAggiornamentoDisponibile
         {

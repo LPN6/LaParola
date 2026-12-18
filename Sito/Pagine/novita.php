@@ -14,6 +14,11 @@ require("capo.php");
 <li>seguire la <a href="https://www.facebook.com/pages/LaParola/114249198597738">pagina del sito su Facebook</a>.</li>
 </ul>
 
+<a name="20261218"></a>
+<h2>10 ottobre 2026</h2>
+<p>La nuova versione di prova (8.0.9) &egrave; disponibile, con segnalibri, brani paralleli, e raccogliere informazioni.
+Vedi la pagina della <a href="/programma/windowsbeta.php">versione beta</a> per ulteriori informazioni.</p>
+
 <a name="20261109"></a>
 <h2>9 novembre 2026</h2>
 <p>Il <a href="/vocabolario/">vocabolario greco-italiano del Nuovo Testamento</a> &egrave; stato completamente rinnovato.

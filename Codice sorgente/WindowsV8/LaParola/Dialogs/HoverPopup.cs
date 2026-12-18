@@ -1,5 +1,4 @@
 ﻿using LaParola.Utilities;
-using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -133,7 +132,6 @@ namespace LaParola.Dialogs
                         (versioneDaUtilizzare, riferimento) = MainWindow.VersionePerLinkBibbia(code);
 
                         string rtf = await MainWindow.Testi.TestoBranoAsync(riferimento, versioneDaUtilizzare);
-                        rtf = Funzioni.ConvertiUnicodeInRtf(MainWindow.AncoraRegEx.Replace(rtf, ""));
 
                         ImpostaTestoHover(rtf, hyperlink);
                     }
@@ -171,7 +169,6 @@ namespace LaParola.Dialogs
                             {
                                 Riferimento riferimentoNota = MainWindow.Testi.ConvertiRiferimento(MainWindow.Testi.ConvertiTitoloNotaARiferimento(noteName));
                                 string rtf = await MainWindow.Testi.TestoBranoAsync(riferimentoNota, collezioneNuovaNota);
-                                rtf = Funzioni.ConvertiUnicodeInRtf(MainWindow.AncoraRegEx.Replace(rtf, ""));
 
                                 ImpostaTestoHover(rtf, hyperlink);
                             }
@@ -181,7 +178,7 @@ namespace LaParola.Dialogs
                                 Riferimento riferimentoNota = new(false);
                                 riferimentoNota.AggiungiNotaEParole(noteName, []);
                                 string rtf = await MainWindow.Testi.TestoBranoAsync(riferimentoNota, collezioneNuovaNota);
-                                rtf = Funzioni.ConvertiUnicodeInRtf(MainWindow.AncoraRegEx.Replace(rtf, ""));
+
                                 ImpostaTestoHover(rtf, hyperlink);
                             }
                         }
@@ -197,7 +194,7 @@ namespace LaParola.Dialogs
                     try
                     {
                         string filePath = uri.Replace("filenome:", "");
-                        hyperlink.ToolTip = (string)(Application.Current.TryFindResource("HoverFile") ?? "Open file") + " "+ filePath;
+                        hyperlink.ToolTip = (string)(Application.Current.TryFindResource("HoverFile") ?? "Open file") + " " + filePath;
                     }
                     catch
                     {
@@ -222,39 +219,8 @@ namespace LaParola.Dialogs
                 // GUARD 3: Re-verify on the UI thread to eliminate asynchronous race conditions
                 if (_activeLink != hyperlink) return;
 
-                // Clear the empty paragraph entirely before loading the RTF blocks
-                _popupViewer.Document.Blocks.Clear();
-
-                if (!string.IsNullOrEmpty(rtf))
-                {
-                    try
-                    {
-                        TextRange range = new(_popupViewer.Document.ContentStart, _popupViewer.Document.ContentEnd);
-                        using MemoryStream ms = new(Encoding.UTF8.GetBytes(rtf));
-                        range.Load(ms, DataFormats.Rtf);
-
-                        if (Services.ThemeManager.IsDark(MainWindow.settings.ThemeMode))
-                        {
-                            Brush fg = (Brush)Application.Current.FindResource("AppForegroundBrush");
-                            range.ApplyPropertyValue(TextElement.ForegroundProperty, RtfColorTransformer.GetDarkThemedBrush(fg, Brushes.White));
-                        }
-                    }
-                    catch //(Exception rtfEx)
-                    {
-                        //Debug.WriteLine($"RTF Parsing failed: {rtfEx.Message}");
-
-                        // Fallback: Display as plain text if it fails to parse
-                        _popupViewer.Document.Blocks.Clear();
-                        _popupViewer.Document.Blocks.Add(new Paragraph(new Run("")));
-                    }
-                }
-                else
-                {
-                    _popupViewer.Document.Blocks.Add(new Paragraph(new Run("")));
-                    _popupViewer.Focus();
-                }
+                Funzioni.RtfInRtb(_popupViewer, rtf);
             });
-
         }
 
         private static void Hyperlink_MouseLeave(object sender, MouseEventArgs e)

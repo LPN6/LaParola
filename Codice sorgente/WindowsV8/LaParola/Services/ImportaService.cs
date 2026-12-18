@@ -1,4 +1,4 @@
-﻿using LaParola.Utilities;
+﻿using static LaParola.Utilities.Funzioni;
 using System.Data;
 using System.Globalization;
 using System.IO;
@@ -334,7 +334,7 @@ namespace LaParola.Services
 
                 char[] inizioFile = [
                     'L', 'P', 'N', (char)(ver?.Major ?? 8), (char)(ver?.Minor ?? 0),
-                    (char)0, // sempre 0, così nel futuro si può aggiungere altri numeri senza essere incompatibili
+                    (char)0, // sempre 0, così nel futuro si possono aggiungere altri numeri senza essere incompatibili
                     (char)1];
                 bw.Write(inizioFile);
                 bw.Write((UInt32)11);
@@ -597,9 +597,9 @@ namespace LaParola.Services
                                     if (numeroLibro == 0)
                                         throw new KeyNotFoundException();
                                     libroPrecedente = libro;
-                                    numeroLibro2 = Funzioni.AggiungiZero(numeroLibro, 2);
+                                    numeroLibro2 = AggiungiZero(numeroLibro, 2);
                                 }
-                                listaRighe.Add(string.Concat(numeroLibro2, Funzioni.AggiungiZero(riga.Substring(spazio + 1, punto1 - spazio - 1), 3), Funzioni.AggiungiZero(riga.Substring(punto1 + 1, punto2 - punto1 - 1), 3), riga.AsSpan(punto2 + 1)));
+                                listaRighe.Add(string.Concat(numeroLibro2, AggiungiZero(riga.Substring(spazio + 1, punto1 - spazio - 1), 3), AggiungiZero(riga.Substring(punto1 + 1, punto2 - punto1 - 1), 3), riga.AsSpan(punto2 + 1)));
                             }
                         }
                         listaRighe.Sort();
@@ -712,7 +712,7 @@ namespace LaParola.Services
                         {
                             try
                             {
-                                noteTesto[i] = File.ReadAllText(fileNote[i], Funzioni.GetWindows1252Encoding());
+                                noteTesto[i] = File.ReadAllText(fileNote[i], GetWindows1252Encoding());
                             }
                             catch (ArgumentException) // se code page europeo occidentale non è installato, proviamo quello predefinito
                             {
@@ -724,27 +724,8 @@ namespace LaParola.Services
                             }
                             noteTesto[i] = ConvertiLink(ConvertiApostrofeTrattino(noteTesto[i]));
 
-                            string plainText = Funzioni.StripRtf(noteTesto[i]);
+                            string plainText = StripRtf(noteTesto[i]);
                             chiave = Texts.TrovaParoleInVoce(plainText, i, chiave, data.Lingua);
-                            /*
-                            try
-                            {
-                                chiave = await RunInSTAThread(() =>
-                                {
-                                    // This code runs on a custom background STA thread!
-                                    using RichTextBoxEx rtb = new()
-                                    {
-                                        Rtf = noteTesto[i]
-                                    };
-                                    return Texts.TrovaParoleInVoce(rtb.Text, i, chiave, data.Lingua);
-                                });
-                            }
-                            catch
-                            { // il file non è RTF, lo consideriamo testo normale
-                                chiave = Texts.TrovaParoleInVoce(noteTesto[i], i, chiave, data.Lingua);
-                            }
-                            */
-
                         }
                         (inizioTestoIndiceLC, inizioTestoIndice) = Texts.ScriviNote(bw, pInizioDati, noteTitoli, noteTesto);
                         break;
@@ -867,7 +848,7 @@ namespace LaParola.Services
 
                             for (UInt32 i = 0; i < fileNote.Length; ++i)
                             {
-                                string plainText = Funzioni.StripRtf(noteTesto[i]);
+                                string plainText = StripRtf(noteTesto[i]);
                                 chiave = Texts.TrovaParoleInVoce(plainText, i, chiave, data.Lingua);
                             }
 
@@ -933,7 +914,7 @@ namespace LaParola.Services
                                 noteTitoliPDF[i] = Path.GetFileNameWithoutExtension(fileNome);
                                 try
                                 {
-                                    noteTestoPDF[i] = File.ReadAllText(fileNome, Funzioni.GetWindows1252Encoding());
+                                    noteTestoPDF[i] = File.ReadAllText(fileNome, GetWindows1252Encoding());
                                 }
                                 catch (ArgumentException) // se code page europeo occidentale non è installato, proviamo quello predefinito
                                 {
@@ -944,7 +925,7 @@ namespace LaParola.Services
                                     noteTestoPDF[i] = File.ReadAllText(fileNome, Encoding.GetEncoding(0));
                                 }
 
-                                string plainText = Funzioni.StripRtf(noteTestoPDF[i]);
+                                string plainText = StripRtf(noteTestoPDF[i]);
                                 chiave = Texts.TrovaParoleInVoce(plainText, i, chiave, data.Lingua);
                             }
                             try { Directory.Delete(cartellaTemp, true); } catch { }
@@ -954,7 +935,7 @@ namespace LaParola.Services
                             string rtf;
                             try
                             {
-                                rtf = File.ReadAllText(data.FileDaAnalizzare, Funzioni.GetWindows1252Encoding());
+                                rtf = File.ReadAllText(data.FileDaAnalizzare, GetWindows1252Encoding());
                             }
                             catch (ArgumentException) // se code page europeo occidentale non è installato, proviamo quello predefinito
                             {
@@ -1020,7 +1001,7 @@ namespace LaParola.Services
 
                             for (UInt32 i = 0; i < noteTestoPDF.Length; ++i)
                             {
-                                string plainText = Funzioni.StripRtf(noteTestoPDF[i]);
+                                string plainText = StripRtf(noteTestoPDF[i]);
                                 chiave = Texts.TrovaParoleInVoce(plainText, i, chiave, data.Lingua);
                             }
                         } // else if rtf
@@ -1055,7 +1036,7 @@ namespace LaParola.Services
                     nomeFileBase = data.FileDaAnalizzare + nomeFileBase;
                 try
                 {
-                    string[] radiceDiParola = Funzioni.AggiungiRadiciDaFile(Path.GetDirectoryName(nomeFileBase), data.Lingua, parole.ToString().Split(['|'], StringSplitOptions.RemoveEmptyEntries), listaRadici);
+                    string[] radiceDiParola = AggiungiRadiciDaFile(Path.GetDirectoryName(nomeFileBase), data.Lingua, parole.ToString().Split(['|'], StringSplitOptions.RemoveEmptyEntries), listaRadici);
 
                     if (listaRadici.Count > 1)
                     {
@@ -1161,9 +1142,11 @@ namespace LaParola.Services
                 UInt32 inizioOrdine = (UInt32)(bw.Seek(0, SeekOrigin.Current)) - pInizioDati;
                 try
                 {
-                    ScriviOrdine(bw, noteInOrdine, nomeFileBase);
+                    if (!ScriviOrdine(bw, noteInOrdine, nomeFileBase))
+                        inizioOrdine = 0; // file non esiste
+
                 }
-                catch // file non esiste, o qualche problema nella lettura
+                catch // qualche problema nella lettura
                 {
                     inizioOrdine = 0;
                 }
@@ -1299,12 +1282,12 @@ namespace LaParola.Services
             int suffisso = 0;
             string nomeVersioneUtilizzato;
             string nomeVersione = Path.GetFileNameWithoutExtension(percorsoFile);
-            string percorsoPerSalvare = Path.GetDirectoryName(SettingsService.SettingsPath) ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola");
-            nomeVersioneUtilizzato = percorsoPerSalvare + Path.DirectorySeparatorChar + nomeVersione;
+            string percorsoPerSalvare = SettingsService.CartellaDati;
+            nomeVersioneUtilizzato = Path.Combine(percorsoPerSalvare, nomeVersione);
             while (File.Exists(nomeVersioneUtilizzato + ".laparola"))
             {
                 suffisso += 1;
-                nomeVersioneUtilizzato = percorsoPerSalvare + Path.DirectorySeparatorChar + nomeVersione + suffisso.ToString(CultureInfo.InvariantCulture);
+                nomeVersioneUtilizzato =Path.Combine( percorsoPerSalvare ,nomeVersione + suffisso.ToString(CultureInfo.InvariantCulture));
             }
             return nomeVersioneUtilizzato;
         }
@@ -2299,7 +2282,7 @@ namespace LaParola.Services
                     {
                         string[] branoParti = brano.Split(['|'], StringSplitOptions.RemoveEmptyEntries);
                         lunghezza = branoParti.Length;
-                        libroStringa = Funzioni.AggiungiZero(MainWindow.Testi.GetLibroNumeroDaAbbreviazione(branoParti[lunghezza - 5]), 2);
+                        libroStringa = AggiungiZero(MainWindow.Testi.GetLibroNumeroDaAbbreviazione(branoParti[lunghezza - 5]), 2);
                         numeroCapitoloDa = Convert.ToInt32(branoParti[lunghezza - 4], CultureInfo.InvariantCulture);
                         numeroVersettoDa = Convert.ToInt32(branoParti[lunghezza - 3], CultureInfo.InvariantCulture);
                         numeroCapitoloA = Convert.ToInt32(branoParti[lunghezza - 2], CultureInfo.InvariantCulture);
@@ -2310,12 +2293,12 @@ namespace LaParola.Services
                         {
                             if (numeroCapitoloA == 0)
                                 numeroCapitoloA = numeroCapitoloDa; // per casi come 7|0|0|0; per altri casi come 7|0|8|0 funziona senza questo aggiustamento
-                            riferimentoStringa += "#" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloDa, 3) + "0000000-" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloA, 3) + "0000000";
+                            riferimentoStringa += "#" + libroStringa + AggiungiZero(numeroCapitoloDa, 3) + "0000000-" + libroStringa + AggiungiZero(numeroCapitoloA, 3) + "0000000";
                         }
                         else if (numeroCapitoloA == 0)
-                            riferimentoStringa += "#" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloDa, 3) + Funzioni.AggiungiZero(numeroVersettoDa, 3) + "0000-" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloDa, 3) + Funzioni.AggiungiZero(numeroVersettoDa, 3) + "0000";
+                            riferimentoStringa += "#" + libroStringa + AggiungiZero(numeroCapitoloDa, 3) + AggiungiZero(numeroVersettoDa, 3) + "0000-" + libroStringa + AggiungiZero(numeroCapitoloDa, 3) + AggiungiZero(numeroVersettoDa, 3) + "0000";
                         else
-                            riferimentoStringa += "#" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloDa, 3) + Funzioni.AggiungiZero(numeroVersettoDa, 3) + "0000-" + libroStringa + Funzioni.AggiungiZero(numeroCapitoloA, 3) + Funzioni.AggiungiZero(numeroVersettoA, 3) + "0000";
+                            riferimentoStringa += "#" + libroStringa + AggiungiZero(numeroCapitoloDa, 3) + AggiungiZero(numeroVersettoDa, 3) + "0000-" + libroStringa + AggiungiZero(numeroCapitoloA, 3) + AggiungiZero(numeroVersettoA, 3) + "0000";
                     }
                     inizioTesto = s.IndexOf('>', inizioRiferimento) + 1;
                     s = s[..inizioRiferimento] + @"\v " + RichTextBoxEx.InizioLink + @"\v0 " + s[inizioTesto..s.IndexOf('<', inizioTesto)] + @"\v " + RichTextBoxEx.FineLink1 + RichTextBoxEx.FineLinkBrano + riferimentoStringa + RichTextBoxEx.FineLink2 + @"\v0 " + s[(s.IndexOf("</scripRef>", inizioRiferimento, StringComparison.Ordinal) + 11)..];
@@ -2387,13 +2370,16 @@ namespace LaParola.Services
             return true;
         }
 
-        private static void ScriviOrdine(BinaryWriter bw, string[]? noteInOrdine, string nomeFileBase)
+        private static bool ScriviOrdine(BinaryWriter bw, string[]? noteInOrdine, string nomeFileBase)
         {
             // se l'ordine==null, già preso dal file ThML
+            if (!File.Exists(nomeFileBase + ".ordine"))
+                return false;
             noteInOrdine ??= File.ReadAllLines(nomeFileBase + ".ordine"); // deve essere UTF-8
             bw.Write(noteInOrdine.Length);
             foreach (string notaInOrdine in noteInOrdine)
                 bw.Write(notaInOrdine);
+            return true;
         }
 
         private static string CancellaHtmlTag(string s, string htmlTag)

@@ -326,7 +326,7 @@ namespace LaParola.ToolViews
                                 status.Update(messaggio, 100);
                                 MainWindow.Testi.AggiungiTesto(data.NomeVersioneUtilizzato + ".laparola", 0);
 
-                                Funzioni.AggiornaTestiNellInterfaccia();
+                                AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                             }
                             else
                             {
@@ -414,7 +414,7 @@ namespace LaParola.ToolViews
                                     string messaggio = string.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("BibliotecaAggiungiLibriCreaCompletato") ?? "{0} added to the program"), Path.GetFileName(datiNuova.Titolo));
                                     status.Update(messaggio, 100);
                                     MainWindow.Testi.AggiungiTesto(datiNuova.NomeVersioneUtilizzato + ".laparola", 0);
-                                    Funzioni.AggiornaTestiNellInterfaccia();
+                                    AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                                 }
 
                                 // Remove status bar text after 5 seconds
@@ -506,7 +506,7 @@ namespace LaParola.ToolViews
                                     string messaggio = string.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("BibliotecaAggiungiLibriCreaCompletato") ?? "{0} added to the program"), Path.GetFileName(datiNuova.Titolo));
                                     statusPDF.Update(messaggio, 100);
                                     MainWindow.Testi.AggiungiTesto(datiNuova.NomeVersioneUtilizzato + ".laparola", 0);
-                                    Funzioni.AggiornaTestiNellInterfaccia();
+                                    AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                                 }
 
                                 // Remove status bar text after 5 seconds
@@ -553,7 +553,7 @@ namespace LaParola.ToolViews
                                 string messaggio = string.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("BibliotecaAggiungiLibriCreaCompletato") ?? "{0} added to the program"), Path.GetFileName(datiNuova.Titolo));
                                 status.Update(messaggio, 100);
                                 MainWindow.Testi.AggiungiTesto(datiNuova.NomeVersioneUtilizzato + ".laparola", 0);
-                                Funzioni.AggiornaTestiNellInterfaccia();
+                                AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                             }
 
                             // Remove status bar text after 5 seconds
@@ -625,7 +625,7 @@ namespace LaParola.ToolViews
 
                     using StatusTask status = StatusService.AvviaTask((string)(Application.Current.TryFindResource("EsportaBibliotecaEsportando") ?? "Exporting the file"));
 
-                    bool successo = await EsportaBibliotecaService.EsportaBiblioteca(saveFileDialog.FileName,informazioni,ordine, formato);
+                    bool successo = await EsportaBibliotecaService.EsportaBiblioteca(saveFileDialog.FileName, informazioni, ordine, formato);
                     if (successo)
                     {
                         string messaggio = string.Format(CultureInfo.InvariantCulture, (string)(Application.Current.TryFindResource("EsportaBibliotecaEsportato") ?? "The file {0} was created."), saveFileDialog.FileName);
@@ -747,7 +747,7 @@ namespace LaParola.ToolViews
                     MainWindow.Testi.CancellaTesto(selectedBook.Nome);
 
                     ChiudiViewerConTesto(selectedBook.Nome);
-                    Funzioni.AggiornaTestiNellInterfaccia();
+                    AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                 }
             }
             else
@@ -787,7 +787,7 @@ namespace LaParola.ToolViews
                     MainWindow.Testi.RinominaTesto(selectedBook.Nome, cleanNewName);
 
                     ChiudiViewerConTesto(selectedBook.Nome);
-                    Funzioni.AggiornaTestiNellInterfaccia();
+                    AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
                 }
             }
         }
@@ -807,18 +807,18 @@ namespace LaParola.ToolViews
                         nuovoNomeTesto = selectedBook.Nome + count.ToString(CultureInfo.InvariantCulture);
                     }
 
-                    string cartella = Path.GetDirectoryName(SettingsService.SettingsPath) + Path.DirectorySeparatorChar;
+                    string cartella = Path.GetDirectoryName(SettingsService.CartellaDati) + Path.DirectorySeparatorChar;
                     count = 1;
-                    string nuovoNomeFile = cartella + Path.GetFileNameWithoutExtension(vecchioNome) + count.ToString(CultureInfo.InvariantCulture) + Path.GetExtension(vecchioNome);
+                    string nuovoNomeFile = Path.Combine(cartella, Path.GetFileNameWithoutExtension(vecchioNome) + count.ToString(CultureInfo.InvariantCulture) + Path.GetExtension(vecchioNome));
                     while (File.Exists(nuovoNomeFile))
                     {
                         ++count;
-                        nuovoNomeFile = cartella + Path.GetFileNameWithoutExtension(vecchioNome) + count.ToString(CultureInfo.InvariantCulture) + Path.GetExtension(vecchioNome);
+                        nuovoNomeFile = Path.Combine(cartella, Path.GetFileNameWithoutExtension(vecchioNome) + count.ToString(CultureInfo.InvariantCulture) + Path.GetExtension(vecchioNome));
                     }
 
                     string nuovoNome = MainWindow.Testi.CopiaTesto(selectedBook.Nome, nuovoNomeTesto, nuovoNomeFile);
 
-                    Funzioni.AggiornaTestiNellInterfaccia();
+                    AggiornaInterfaccia.AggiornaTestiNellInterfaccia();
 
                     string messaggio = string.Format((string)(Application.Current.TryFindResource("BibliotecaCopiaCopiato") ?? "The text '{0}' was copied to '{1}'."), selectedBook.Nome, nuovoNome);
                     MessageBoxLPN.Show(Window.GetWindow(this), messaggio, (string)(Application.Current.TryFindResource("BibliotecaCopia") ?? "Copy Text"));

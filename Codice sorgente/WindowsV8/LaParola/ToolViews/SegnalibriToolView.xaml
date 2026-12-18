@@ -1,0 +1,156 @@
+﻿<UserControl x:Class="LaParola.ToolViews.SegnalibriToolView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:controls="clr-namespace:LaParola"
+             xmlns:local="clr-namespace:LaParola.ToolViews">
+    <Grid Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left column: bookmark hierarchy tree and description editor -->
+        <Grid Grid.Column="0" Margin="0,0,8,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TreeView x:Name="TreeViewSegnalibri"
+                      Grid.Row="0"
+                      Margin="0,0,0,8" 
+                      SelectedItemChanged="TreeViewSegnalibri_SelectedItemChanged"
+                      MouseDoubleClick="TreeViewSegnalibri_MouseDoubleClick"
+                      />
+
+            <Grid Grid.Row="1">
+                <Label x:Name="EtichettaDescrizione"
+                   Content="{DynamicResource SegnalibriModificaDescrizione}"
+                   Padding="0,0,0,4"
+                   Visibility="Visible" />
+                <Label x:Name="EtichettaRiferimento"
+                   Content="{DynamicResource SegnalibriModificaRiferimento}"
+                   Padding="0,0,0,4"
+                   Visibility="Collapsed" />
+            </Grid>
+
+            <TextBox x:Name="TextBoxDescrizioneRiferimento"
+                     Grid.Row="2" VerticalAlignment="Center" MinHeight="28" VerticalContentAlignment="Center"
+                     TextChanged="TextBoxDescrizioneRiferimento_TextChanged"
+                     LostFocus="TextBoxDescrizioneRiferimento_LostFocus"
+                     >
+                <TextBox.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaDescRifAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </TextBox.ToolTip>
+
+            </TextBox>
+        </Grid>
+
+        <!-- Right column: help flyout and action buttons -->
+        <StackPanel Grid.Column="1" Orientation="Vertical">
+            <controls:HelpFlyout x:Name="HelpFlyoutControl" HorizontalAlignment="Right"
+                                 HelpText="{DynamicResource SegnalibriModificaAiuto}" HelpClicked="HelpFlyout_OnHelpClicked"/>
+
+            <Button x:Name="ApriPulsante"
+                    Content="{DynamicResource SegnalibriModificaApri}"
+                    Margin="0,8,0,4" MinHeight="28" 
+                    Padding="8,3"
+                    Click="ApriPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaApriAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="MostraPulsante"
+                    Content="{DynamicResource SegnalibriModificaMostra}"
+                    Margin="0,8,0,4" MinHeight="28" 
+                    Padding="8,3"
+                    Click="MostraPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaMostraAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="AggiungiPulsante"
+                    Content="{DynamicResource SegnalibriModificaAggiungi}"
+                    Margin="0,8,0,4" MinHeight="28" 
+                    Padding="8,3"
+                    Click="AggiungiPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="ModificaPulsante"
+                    Content="{DynamicResource SegnalibriModificaModifica}"
+                    Margin="0,8,0,4" MinHeight="28"
+                    Padding="8,3"
+                    Click="ModificaPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaModificaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="CancellaPulsante"
+                    Content="{DynamicResource SegnalibriModificaCancella}"
+                    Margin="0,8,0,4" MinHeight="28"
+                    Padding="8,3"
+                    Click="CancellaPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaCancellaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="SalvaRamoPulsante"
+                    Content="{DynamicResource SegnalibriModificaSalvaRamo}"
+                    Margin="0,8,0,4" MinHeight="28" 
+                    Padding="8,3"
+                    Click="SalvaRamoPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaSalvaRamoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+            </Button>
+
+            <Button x:Name="ImportaPulsante"
+        Content="{DynamicResource SegnalibriModificaImporta}"
+        Margin="0,8,0,4" MinHeight="28"
+        Padding="8,3"
+        Click="ImportaPulsante_Click">
+                <Button.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource SegnalibriModificaImportaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Button.ToolTip>
+                <Button.ContextMenu>
+                    <ContextMenu x:Name="ImportaContextMenu"
+                     PlacementTarget="{Binding PlacementTarget, RelativeSource={RelativeSource Self}}"
+                     Placement="Bottom">
+                        <MenuItem Header="{DynamicResource SegnalibriModificaImportaFile}"
+                      Click="ImportaFile_Click" />
+                        <MenuItem Header="{DynamicResource SegnalibriModificaImportaInternet}"
+                      Click="ImportaInternet_Click" />
+                        <MenuItem Header="{DynamicResource SegnalibriModificaImportaClipboard}"
+                      Click="ImportaClipboard_Click" />
+                    </ContextMenu>
+                </Button.ContextMenu>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

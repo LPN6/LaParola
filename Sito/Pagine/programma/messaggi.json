@@ -1,5 +1,14 @@
 [
   {
+    "Id": 8,
+    "Title": "Version 8.0.9",
+    "Content": "The new beta version is now available at https://www.laparola.net/programma/windowsbeta.php . The main new features are bookmarks, parallel passages, collecting information, and definitions of words in passages.",
+    "TitleIt": "Versione 8.0.9",
+    "ContentIt": "La nuova versione beta è ora disponibile a https://www.laparola.net/programma/windowsbeta.php . Le novità principali sono i segnalibri, brani paralleli, trovare informazioni, e definizioni di parole in brani.",
+    "Date": "2026-12-18T07:00:00"
+  }
+
+  {
     "Id": 7,
     "Title": "Version 8.0.8",
     "Content": "The new beta version is now available at https://www.laparola.net/programma/windowsbeta.php . The main new features are the search for similar passages, saving the information about the installed texts, and updating the texts when there are new versions.",

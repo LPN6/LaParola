@@ -1,4 +1,6 @@
-﻿using System.Buffers.Binary;
+﻿using LaParola.Properties;
+using LaParola.Services;
+using System.Buffers.Binary;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -503,7 +505,7 @@ namespace LaParola
             if (!noteModificate) return;
 
             string nomeVersione = info.Nome;
-            string appDataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola");
+            string appDataDir = SettingsService.CartellaDati; //Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola");
             Directory.CreateDirectory(appDataDir); // Assicura che la cartella esista
 
             // Generazione sicura del percorso temporaneo senza cicli While su File.Exists
@@ -786,8 +788,32 @@ namespace LaParola
                 b5 = versettiInCapitolo[indiceLibro[riferimento[3] - 1] + b4];
             }
 
-            inizio = (UInt16)(indiceCapitolo[indiceLibro[riferimento[0] - 1] + b1 - 1] + b2);
-            fine = (UInt16)(indiceCapitolo[indiceLibro[riferimento[3] - 1] + b4 - 1] + b5);
+            if (riferimento[0] < 1 || riferimento[0] > indiceLibro.Count)
+            {
+                inizio = 0;
+            }
+            else if (indiceLibro[riferimento[0] - 1] + b1 - 1 < 1)
+            {
+                inizio = 0;
+            }
+            else
+            {
+                inizio = (UInt16)(indiceCapitolo[indiceLibro[riferimento[0] - 1] + b1 - 1] + b2);
+            }
+            if (riferimento[3] < 1 || riferimento[3] > indiceLibro.Count)
+            {
+                fine = 0;
+            }
+            else if (indiceLibro[riferimento[3] - 1] + b4 - 1 < 1)
+            {
+                fine = 0;
+            }
+            else
+            {
+                fine = (UInt16)(indiceCapitolo[indiceLibro[riferimento[3] - 1] + b4 - 1] + b5);
+            }
+            if (fine < inizio) fine = inizio;
+
             UInt16[] numeroVersetto = [inizio, fine];
             return numeroVersetto;
         }
@@ -1164,6 +1190,7 @@ namespace LaParola
 
             return occorrenze;
         }
+
         private List<OccorrenzaParola> OccorrenzeParola(int nParola)
         {
             // restituisce una lista con tutte le occorrenze di una parola
@@ -1397,8 +1424,22 @@ namespace LaParola
 
             int numeroNota = noteTitoli.BinarySearch(titolo, new ConfrontoCS());
             if (numeroNota < 0)
+            { // in Vocabolario greco, Gaza è prima di gaza e non viene trovata da BinarySearch, quindi cerchiamo tutta la lista
+                numeroNota = noteTitoli.IndexOf(titolo);
+            }
+            if (numeroNota < 0)
             {
                 numeroNota = noteTitoli.BinarySearch(titolo, confrontoParole);
+            }
+            if (numeroNota < 0)
+            {
+                numeroNota = noteTitoli.BinarySearch(titolo, new ConfrontoCIConSimboli());
+            }
+
+            // Fallback: If binary search failed due to ordering/symbol mismatch or other reason, perform a linear search
+            if (numeroNota < 0)
+            {
+                numeroNota = noteTitoli.IndexOf(titolo);
             }
 
             return numeroNota;
@@ -2216,7 +2257,7 @@ namespace LaParola
                 {
                     testoComeStringa = await TestoBranoAsync(ElencaNoteInBrano(riferimento), collezioniDaVisualizzare, noteDaVisualizzare, conNomiDelleNote, paroleRicercate);
                 }
-                testoComeStringa = ConvertiLink(testoComeStringa);
+                testoComeStringa = ConvertiLink(testoComeStringa, Info);
                 #endregion
             }
             else
@@ -2224,7 +2265,7 @@ namespace LaParola
                 #region nota
                 List<string> stringheRtf = StringheBranoCommentario(riferimento, conNomiDelleNote, paroleRicercate, /*formatoRicercaNote,*/ formatoRiferimento, formatoRicerca);
                 // collezioniDaVisualizzare e noteDaVisualizzare non sono usati in questo caso
-                testoComeStringa = await genitore.MergeManyRtfAsStringAsync(ConvertiLink(stringheRtf));
+                testoComeStringa = await genitore.MergeManyRtfAsStringAsync(ConvertiLink(stringheRtf, Info));
                 if (string.IsNullOrEmpty(testoComeStringa))
                 {
                     testoComeStringa = "";
@@ -2310,7 +2351,7 @@ namespace LaParola
             List<string> stringheRtf = StringheBranoCommentario(ElencaNoteInBrano(riferimento), true, paroleRicercate, /*formatoRicercaNote,*/ formatoRiferimento, formatoRicerca);
 
             // Direct compilation without string conversion overhead
-            return await Texts.MergeManyRtfAsDocumentAsync(ConvertiLink(stringheRtf));
+            return await Texts.MergeManyRtfAsDocumentAsync(ConvertiLink(stringheRtf, Info));
         }
 
         private List<string> StringheBranoCommentario(Riferimento riferimento, bool conNomiDelleNote, Riferimento paroleRicercate, /*string formatoRicercaNote,*/ string formatoRiferimento, string formatoRicerca)
@@ -2398,92 +2439,6 @@ namespace LaParola
             }
 
             return stringheRtf;
-        }
-        private string ConvertiLink(string rtfString)
-        {
-            if (string.IsNullOrEmpty(rtfString)) return "";
-
-            bool aggiungicf0 = rtfString.Contains("colortbl ;");
-
-            // Pattern matches: \v \'02\v0 [Anchor] \v \'03 [\'05|\'06|\'07] [Data] \'04\v0 [optional trailing delimiter space]
-            // Note: In verbatim strings (@""), the .NET Regex engine natively interprets \uXXXX escape codes.
-            //string linkPattern = @"\\v\s*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)\\v0\s?";
-            // string linkpattern = @"\\v\s*(?:\\f\d+\s*)*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)(?:\\cf\d+\s*)*\\v0\s?";
-            Regex linkRegex = RegExConvertiIperlink();
-
-            // Translate the old custom markers into standard RTF fields on the fly
-            string processedRtf = linkRegex.Replace(rtfString, m =>
-            {
-                string anchor = m.Groups["anchor"].Value;
-
-                // Normalize RTF hex escapes (e.g., "\'05") back to standard string representation if needed
-                string type = m.Groups["type"].Value;
-                if (type == "\\'05") type = "\u0005";
-                else if (type == "\\'06") type = "\u0006";
-                else if (type == "\\'07") type = "\u0007";
-
-                string data = m.Groups["data"].Value;
-
-                // Convertiamo le doppie barre dell'RTF in una singola barra pulita C#
-                data = data.Replace(@"\\", @"\");
-                // Convertiamo gli escape esadecimali RTF (es. \'f9 -> ù) nei rispettivi caratteri.
-                data = RegexRtf().Replace(data, match =>
-                {
-                    byte b = Convert.ToByte(match.Groups[1].Value, 16);
-                    // Encoding.Latin1 gestisce perfettamente lettere accentate occidentali (à, è, é, ì, ò, ù)
-                    return Encoding.Latin1.GetString([b]);
-                });
-                // Convert literal RTF '\u1234?' sequences into actual C# Unicode characters
-                data = RegexConvertiUnicodeCaratteri().Replace(data, match =>
-                {
-                    int code = int.Parse(match.Groups[1].Value);
-                    return ((char)code).ToString();
-                });
-
-                // Map the internal type byte to the URI schemes
-                string scheme = type switch
-                {
-                    "\u0005" => "bibbia:",
-                    "\u0006" => "nota:",
-                    "\u0007" => "filenome:",
-                    _ => ""
-                };
-
-                if (!data.Contains('\\'))
-                {
-                    if (scheme == "bibbia:" && Info.VersioneDelleNote.Length > 0)
-                    {
-                        data = Info.VersioneDelleNote + @"\" + data;
-                    }
-                    else if (scheme == "nota:" || scheme == "filenome:")
-                    {
-                        data = Info.Nome + @"\" + data;
-                    }
-                }
-
-                // URL-encode the data payload to make it 100% safe for the WPF RTF Parser
-                data = Uri.EscapeDataString(data);
-
-                // Construct standard RTF hyperlink field code
-                // aggiungere cf0 affinché il colore del link in RTF non cancelli il colore del setter in RichTextBoxEx
-                if (aggiungicf0)
-                    return $"{{\\field{{\\*\\fldinst HYPERLINK \"{scheme}{data}\"}}{{\\fldrslt {{\\cf0 {anchor}}}}}}}";
-                else
-                    return $"{{\\field{{\\*\\fldinst HYPERLINK \"{scheme}{data}\"}}{{\\fldrslt {anchor}}}}}";
-            });
-
-            return processedRtf;
-        }
-
-        private List<string> ConvertiLink(List<string> rtfStrings)
-        {
-            List<string> outStringhe = [];
-
-            foreach (string rtfString in rtfStrings)
-            {
-                outStringhe.Add(ConvertiLink(rtfString));
-            }
-            return outStringhe;
         }
 
         public string TestoVersettoRaw(byte libro, byte capitolo, byte versetto)
@@ -3080,12 +3035,5 @@ namespace LaParola
 
             return true;
         }
-
-        [GeneratedRegex(@"\\u(-?\d+)\??")]
-        private static partial Regex RegexConvertiUnicodeCaratteri();
-        [GeneratedRegex(@"\\'([0-9a-fA-F]{2})")]
-        private static partial Regex RegexRtf();
-        [GeneratedRegex(@"\\v\s*(?:\\f\d+\s*)*(?:\u0002|\\'02)\\v0\s*(?<anchor>.*?)\\v\s*(?:\u0003|\\'03)(?<type>[\u0005\u0006\u0007]|\\'0[567])(?<data>.*?)(?:\u0004|\\'04)(?:\\cf\d+\s*)*\\v0\s?", RegexOptions.Compiled)]
-        private static partial Regex RegExConvertiIperlink();
     }
 }

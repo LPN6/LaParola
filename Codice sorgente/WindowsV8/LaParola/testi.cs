@@ -113,6 +113,38 @@ namespace LaParola
         }
     }
 
+    public class ConfrontoCIConSimboli : IComparer<string>, IEqualityComparer<string>
+    {
+        private static readonly CompareInfo CompareInfo = CultureInfo.CurrentCulture.CompareInfo;
+
+        public int Compare(string? x, string? y)
+        {
+            if (ReferenceEquals(x, y)) return 0;
+            if (x is null) return -1;
+            if (y is null) return 1;
+
+            // 1. Primary check WITH spaces and symbols considered linguistically
+            int result = CompareInfo.Compare(x, y, CompareOptions.IgnoreCase);
+            if (result != 0) return result;
+
+            // 2. Tie-breaker: Exact ordinal (distinguishes accents/case if linguistic check considered them equal)
+            return string.Compare(x, y, StringComparison.Ordinal);
+        }
+
+        public bool Equals(string? x, string? y)
+        {
+            // Se il confronto restituisce 0, significa che le stringhe sono uguali
+            return Compare(x, y) == 0;
+        }
+
+        public int GetHashCode(string obj)
+        {
+            ArgumentNullException.ThrowIfNull(obj);
+            return StringComparer.InvariantCultureIgnoreCase.GetHashCode(obj);
+        }
+
+    }
+
     #endregion
 
     #region BloccatoTipi
@@ -1696,7 +1728,7 @@ namespace LaParola
             AggiungiDirectory(AppContext.BaseDirectory);
             try
             {
-                AggiungiDirectory(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) + Path.DirectorySeparatorChar + "LaParola" + Path.DirectorySeparatorChar);
+                AggiungiDirectory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LaParola"));
             }
             catch (InvalidOperationException)
             {
@@ -1782,11 +1814,6 @@ namespace LaParola
             if (!Directory.Exists(directory))
             {
                 return;
-            }
-
-            if (!directory.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
-            {
-                directory += Path.DirectorySeparatorChar;
             }
 
             string[] fileTrovati;
@@ -1997,7 +2024,7 @@ namespace LaParola
             while (File.Exists(nomeNonEsistente))
             {
                 ++count;
-                nomeNonEsistente = Path.GetDirectoryName(nuovoNomeFile) + Path.DirectorySeparatorChar + Path.GetFileNameWithoutExtension(nuovoNomeFile) + " (" + count.ToString(CultureInfo.InvariantCulture) + ")" + Path.GetExtension(nuovoNomeFile);
+                nomeNonEsistente = Path.Combine(Path.GetDirectoryName(nuovoNomeFile) ?? "", Path.GetFileNameWithoutExtension(nuovoNomeFile) + " (" + count.ToString(CultureInfo.InvariantCulture) + ")" + Path.GetExtension(nuovoNomeFile));
             }
 
             try
@@ -3228,7 +3255,7 @@ namespace LaParola
         {
             return await FlowDocumentBranoAsync(
                 riferimento,
-                [nomeVersione], // Espressione di collezione C# 12
+                [nomeVersione],
                 collezioniDaVisualizzare,
                 conNomiVersioni,
                 paroleRicercate,
@@ -3357,10 +3384,6 @@ namespace LaParola
                             testoInVersione = await versioni[listaVersioni[i]].TestoBranoAsync(riferimento, collezioniDaVisualizzare, noteDaVisualizzare, conNomiVersioni, paroleRicercate);
                             if (versioni[listaVersioni[i]].Info.Tipo == TestoTipi.Bibbia)
                             {
-                                if (lunghezzaIntestazione < testoInVersione.Length - 1 && testoInVersione[lunghezzaIntestazione] != ' ')
-                                {
-                                    stringaRtf.Append(' ');
-                                }
                                 stringaRtf.Append(testoInVersione[lunghezzaIntestazione..^1]);
                                 if (!bibbiaTrovata)
                                 {
@@ -4143,7 +4166,9 @@ Riferimento? paroleRicercate = null)
         /// <returns>Il riferimento nello schema standard.</returns>
         public Riferimento ConvertiAStandard(Riferimento riferimento, string nomeVersione)
         {
-            // tested
+            if (string.IsNullOrEmpty(nomeVersione))
+                return riferimento;
+
             foreach (byte[] branoDaConvertire in riferimento.Brani)
             {
                 bool inizioConvertito = false;
@@ -4219,7 +4244,9 @@ Riferimento? paroleRicercate = null)
         /// <returns>Il riferimento nello schema della versione.</returns>
         public Riferimento ConvertiDaStandard(Riferimento riferimento, string nomeVersione)
         {
-            // tested
+            if (string.IsNullOrEmpty(nomeVersione))
+                return riferimento;
+
             foreach (byte[] branoDaConvertire in riferimento.Brani)
             {
                 bool inizioConvertito = false;
@@ -4584,6 +4611,7 @@ Riferimento? paroleRicercate = null)
         /// <seealso cref="Riferimento"/>
         public Riferimento ConvertiRiferimento(string riferimento)
         {
+            // 
             Riferimento nuovoRiferimento = new();
             if (string.IsNullOrEmpty(riferimento))
             {
@@ -4773,6 +4801,7 @@ Riferimento? paroleRicercate = null)
         /// <returns>I riferimenti trovati, nel formato usato dal programma.</returns>
         public Riferimento ConvertiRiferimenti(string stringaDaAnalizzare)
         {
+            // TODO2 usare Berea? Forse non riconosce mt4 (si può controllare importando segnalibri da clipboard)
             string riferimentoTrovato = "";
             if (!string.IsNullOrEmpty(stringaDaAnalizzare))
             {
@@ -5770,7 +5799,7 @@ Riferimento? paroleRicercate = null)
             List<string> note = [.. Note(nomeVersione)];
 
             // Ordinamento iniziale alfabetico
-            ConfrontoCI confronto = new();
+            ConfrontoCIConSimboli confronto = new();
             note.Sort(confronto);
 
             // FUNZIONE LOCALE: Centralizza il filtro di validità delle note
@@ -6709,7 +6738,7 @@ Riferimento? paroleRicercate = null)
             return null;
         }
 
-        private static void NormalizeLoadedBlocks(FlowDocument doc, TextAlignment? fallbackAlignment)
+        public static void NormalizeLoadedBlocks(FlowDocument doc, TextAlignment? fallbackAlignment)
         {
             List<Block> blocks = [.. doc.Blocks.Cast<Block>()];
 

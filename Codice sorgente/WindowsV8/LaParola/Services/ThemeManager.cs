@@ -3,15 +3,12 @@ using AvalonDock.Layout;
 using AvalonDock.Themes;
 using LaParola.Models;
 using Microsoft.Win32;
-using System;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using LaParola.Utilities;
-using System.Windows.Documents;
 using LaParola.DocumentViews;
 using LaParola.ToolViews;
 

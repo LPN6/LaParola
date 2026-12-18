@@ -21,16 +21,18 @@
         <KeyBinding Key="F3" Command="{x:Static local:MainWindow.FindNextCommand}" />
         <KeyBinding Key="F4" Command="{x:Static local:MainWindow.ReplaceNextCommand}" />
         <KeyBinding Key="F4" Modifiers="Alt" Command="{x:Static local:MainWindow.EsciCommand}" />
+        <KeyBinding Key="B" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.BookMarksModifyCommand}" />
         <KeyBinding Key="I" Modifiers="Ctrl" Command="{x:Static local:MainWindow.ImageCommand}" />
         <KeyBinding Key="L" Modifiers="Ctrl" Command="{x:Static local:MainWindow.LibraryCommand}" />
         <KeyBinding Key="F5" Command="{x:Static local:MainWindow.SearchCommand}" />
         <KeyBinding Key="F6" Command="{x:Static local:MainWindow.MostraCommand}" />
         <KeyBinding Key="F7" Command="{x:Static local:MainWindow.CreaChiaveCommand}" />
         <KeyBinding Key="F8" Command="{x:Static local:MainWindow.BraniSimiliCommand}" />
+        <KeyBinding Key="F9" Command="{x:Static local:MainWindow.RaccogliInformazioniCommand}" />
         <KeyBinding Key="M" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.ConverterCommand}" />
         <KeyBinding Key="F10" Command="{x:Static local:MainWindow.VoiceCommand}" />
-        <KeyBinding Key="R" Modifiers="Ctrl" Command="{x:Static local:MainWindow.RiferimentiCommand}" />
         <KeyBinding Key="O" Modifiers="Ctrl+Shift" Command="{x:Static local:MainWindow.OptionsCommand}" />
+        <KeyBinding Key="F1" Command="{x:Static local:MainWindow.HelpCommand}" />
     </Window.InputBindings>
     <Window.CommandBindings>
         <!-- This hooks up the Delete command to the built-in text editor logic -->
@@ -46,17 +48,19 @@
         <CommandBinding Command="{x:Static local:MainWindow.EsciCommand}" Executed="Esci_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.FindNextCommand}" Executed="FindNext_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.ReplaceNextCommand}" Executed="ReplaceNext_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.BookMarksModifyCommand}" Executed="BookMarksModify_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.ImageCommand}" Executed="Image_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.LibraryCommand}" Executed="Library_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.SearchCommand}" Executed="Search_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.MostraCommand}" Executed="Mostra_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.CreaChiaveCommand}" Executed="CreaChiave_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.BraniSimiliCommand}" Executed="BraniSimili_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.RaccogliInformazioniCommand}" Executed="RaccogliInformazioni_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.ConverterCommand}" Executed="Converter_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.VoiceCommand}" Executed="Voice_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.AddTextsCommand}" Executed="AddTexts_Executed" />
         <CommandBinding Command="{x:Static local:MainWindow.OptionsCommand}" Executed="Options_Executed" />
-        <CommandBinding Command="{x:Static local:MainWindow.RiferimentiCommand}" Executed="Riferimenti_Executed" />
+        <CommandBinding Command="{x:Static local:MainWindow.HelpCommand}" Executed="Assistenza_Executed" />
     </Window.CommandBindings>
     <Grid x:Name="LayoutRoot">
         <DockPanel>
@@ -243,7 +247,43 @@
                         <MenuItem x:Name="MenuZoom050" Header="50%" Tag="50" IsCheckable="True" Click="MenuVisualizzaZoom_Click" />
                     </MenuItem>
 
-                    <Separator/>
+                    <MenuItem x:Name="MenuVisualizzaSegnalibro" Header="{DynamicResource MenuVisualizzaSegnalibro}" >
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="Bookmark"/>
+                        </MenuItem.Icon>
+                        <MenuItem x:Name="MenuVisualizzaSegnalibroVaiVeloce" Header="{DynamicResource MenuVisualizzaSegnalibroVaiVeloce}"  SubmenuOpened="MenuVisualizzaSegnalibroVeloceVai_DropDownOpening">
+                            <MenuItem Header="0" Tag="0" InputGestureText="Ctrl+0" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="1" Tag="1" InputGestureText="Ctrl+1" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="2" Tag="2" InputGestureText="Ctrl+2" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="3" Tag="3" InputGestureText="Ctrl+3" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="4" Tag="4" InputGestureText="Ctrl+4" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="5" Tag="5" InputGestureText="Ctrl+5" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="6" Tag="6" InputGestureText="Ctrl+6" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="7" Tag="7" InputGestureText="Ctrl+7" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="8" Tag="8" InputGestureText="Ctrl+8" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                            <MenuItem Header="9" Tag="9" InputGestureText="Ctrl+9" Click="MenuVisualizzaSegnalibroVeloceVai_Click" />
+                        </MenuItem>
+                        <MenuItem x:Name="MenuVisualizzaSegnalibroImpostaVeloce" Header="{DynamicResource MenuVisualizzaSegnalibroImpostaVeloce}">
+                            <MenuItem Header="0" Tag="0" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="1" Tag="1" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="2" Tag="2" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="3" Tag="3" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="4" Tag="4" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="5" Tag="5" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="6" Tag="6" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="7" Tag="7" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="8" Tag="8" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                            <MenuItem Header="9" Tag="9" Click="MenuVisualizzaSegnalibroVeloceImposta_Click" />
+                        </MenuItem>
+                        <Separator />
+                        <MenuItem x:Name="MenuVisualizzaSegnalibroCapitoli" Header="{DynamicResource MenuVisualizzaSegnalibroCapitoli}">
+                            <MenuItem x:Name="MenuVisualizzaSegnalibroCapitoliAT1" Header="{DynamicResource MenuVisualizzaSegnalibroCapitoliAT1}" />
+                            <MenuItem x:Name="MenuVisualizzaSegnalibroCapitoliAT2" Header="{DynamicResource MenuVisualizzaSegnalibroCapitoliAT2}" />
+                            <MenuItem x:Name="MenuVisualizzaSegnalibroCapitoliNT" Header="{DynamicResource MenuVisualizzaSegnalibroCapitoliNT}" />
+                        </MenuItem>
+                        <Separator x:Name="MenuVisualizzaSegnalibroSeparator" />
+                        <MenuItem x:Name="MenuVisualizzaSegnalibroModifica" Header="{DynamicResource MenuVisualizzaSegnalibroModifica}" Command="{x:Static local:MainWindow.BookMarksModifyCommand}" InputGestureText="Ctrl+Shift+B"/>
+                    </MenuItem>
 
                     <MenuItem x:Name="MenuVisualizzaImmagine" Header="{DynamicResource MenuVisualizzaImmagine}" Command="{x:Static local:MainWindow.ImageCommand}" InputGestureText="Ctrl+I">
                         <MenuItem.Icon>
@@ -277,17 +317,23 @@
                             <iconPacks:PackIconMaterial Kind="BookMultiple"/>
                         </MenuItem.Icon>
                     </MenuItem>
+                    <MenuItem Header="{DynamicResource MenuRaccogliInformazioni}" Command="{x:Static local:MainWindow.RaccogliInformazioniCommand}" InputGestureText="F9">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="LayersSearch"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <Separator/>
+                    <MenuItem x:Name="MenuStrumentiParalleli" Header="{DynamicResource MenuParalleli}">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="ViewColumn"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
                     <MenuItem Header="{DynamicResource MenuConverter}" Command="{x:Static local:MainWindow.ConverterCommand}" InputGestureText="Ctrl+Shift+M">
                         <MenuItem.Icon>
                             <iconPacks:PackIconMaterial Kind="Ruler"/>
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
-                    <MenuItem x:Name="MenuRiferimenti" Header="{DynamicResource MenuRiferimenti}" Command="{x:Static local:MainWindow.RiferimentiCommand}" InputGestureText="Ctrl+R">
-                        <MenuItem.Icon>
-                            <iconPacks:PackIconMaterial Kind="CrosshairsQuestion"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
                     <!-- <Separator/>-->
                     <MenuItem x:Name="MenuVoce" Header="{DynamicResource MenuVoce}" Command="{x:Static local:MainWindow.VoiceCommand}" InputGestureText="F10">
                         <MenuItem.Icon>
@@ -309,7 +355,7 @@
                     </MenuItem>
                 </MenuItem>
                 <MenuItem Header="{DynamicResource MenuAiuto}">
-                    <MenuItem Header="{DynamicResource MenuAssistenza}" Click="Assistenza_Click">
+                    <MenuItem Header="{DynamicResource MenuAssistenza}" Command="{x:Static local:MainWindow.HelpCommand}" InputGestureText="F1">
                         <MenuItem.Icon>
                             <iconPacks:PackIconMaterial Kind="Help"/>
                         </MenuItem.Icon>

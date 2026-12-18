@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Threading;
 
 // Come usare
 /*Esempio A: Operazione rapida con pulizia automatica (using)
@@ -90,7 +91,12 @@ namespace LaParola.Services
         /// </summary>
         public void Update(string message, double? percent = null, Visibility? progressBarVisibility = null)
         {
-            Application.Current?.Dispatcher.InvokeAsync(() =>
+            Dispatcher? dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
+                return;
+
+            // Dispatch directly; frequency is already controlled by the caller's (i % 100 == 0) check
+            dispatcher.InvokeAsync(() =>
             {
                 Message = message;
                 if (percent.HasValue)
@@ -102,7 +108,7 @@ namespace LaParola.Services
                 {
                     ProgressBarVisibility = progressBarVisibility.Value;
                 }
-            });
+            }, System.Windows.Threading.DispatcherPriority.Background);
         }
 
         /// <summary>
@@ -140,10 +146,20 @@ namespace LaParola.Services
 
         public static void RimuoviTask(StatusTask task)
         {
-            Application.Current?.Dispatcher.InvokeAsync(() =>
+            Dispatcher? dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher != null)
             {
-                Tasks.Remove(task);
-            });
+                // If we are already on the UI thread (e.g. during disposal), remove synchronously 
+                // so shutdown checks never skip cleanup!
+                if (dispatcher.CheckAccess())
+                {
+                    Tasks.Remove(task);
+                }
+                else if (!dispatcher.HasShutdownStarted)
+                {
+                    dispatcher.InvokeAsync(() => Tasks.Remove(task));
+                }
+            }
         }
     }
 }

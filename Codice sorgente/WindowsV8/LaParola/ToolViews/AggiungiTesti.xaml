@@ -162,7 +162,7 @@
             <controls:HelpFlyout x:Name="HelpFlyoutControl" HorizontalAlignment="Right" Margin="0,8,0,0" HelpText="{DynamicResource AggiungiTestiAiuto}" HelpClicked="HelpFlyout_OnHelpClicked"/>
 
             <Button x:Name="BtnApplica" Content="{DynamicResource AggiungiTestiApplica}" 
-                    FontWeight="Bold" Margin="0,10,0,10" 
+                    FontWeight="Bold" Margin="0,10,0,10" MinHeight="28" 
                     Click="BtnApplica_Click">
                 <Button.ToolTip>
                     <ToolTip>
@@ -172,7 +172,7 @@
             </Button>
 
             <Button x:Name="BtnSelezionaTutti" Content="{DynamicResource AggiungiTestiScaricaTutti}" 
-                    Margin="0,0,0,6" Width="Auto"
+                    Margin="0,0,0,6" Width="Auto" MinHeight="28"
                     Click="BtnSelezionaTutti_Click">
                 <Button.ToolTip>
                     <ToolTip>
@@ -182,7 +182,7 @@
             </Button>
 
             <Button x:Name="BtnDeselezionaTutti" Content="{DynamicResource AggiungiTestiDeselezionaTutti}" 
-                    Margin="0,0,0,15" 
+                    Margin="0,0,0,15" MinHeight="28"
                     Click="BtnDeselezionaTutti_Click">
                 <Button.ToolTip>
                     <ToolTip>
@@ -192,7 +192,7 @@
             </Button>
 
             <Button x:Name="BtnMostraNascosti" Content="{DynamicResource AggiungiTestiMostraNascosti}" 
-                    Margin="0,0,0,15" 
+                    Margin="0,0,0,15" MinHeight="28"
                     Click="BtnMostraNascosti_Click">
                 <Button.ToolTip>
                     <ToolTip>

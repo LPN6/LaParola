@@ -77,257 +77,344 @@
             <Setter Property="BorderBrush" Value="{DynamicResource SubtleBorderBrush}" />
         </Style>
     </UserControl.Resources>
-    <Grid Margin="12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
 
-            <TextBlock Margin="0,8,0,0" Text="{DynamicResource RicercaFrase}" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  CanContentScroll="False">
 
-            <controls:HelpFlyout
+        <Grid Margin="12">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Margin="0,8,0,0" Text="{DynamicResource RicercaFrase}" />
+
+                <controls:HelpFlyout
                 x:Name="HelpFlyoutControl"
         Grid.Column="1"
         Margin="0,8,0,0"
         HelpText="{DynamicResource RicercaAiuto}"
         HelpClicked="HelpFlyout_OnHelpClicked"/>
-        </Grid>
-        <Grid Grid.Row="1" Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox x:Name="tbEspressione" Grid.Column="0" ToolTipService.ShowDuration="10000" KeyUp="Espressione_KeyUp" Grid.ColumnSpan="2" Margin="0,0,32,0" >
-                <TextBox.ToolTip>
-                    <ToolTip>
-                        <TextBlock Text="{DynamicResource RicercaEspressioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                    </ToolTip>
-                </TextBox.ToolTip>
-            </TextBox>
-            <Button x:Name="pulAiutoEspressione" Grid.Column="1" Content="?" Width="26" Margin="6,0,0,0" Click="AiutoEspressione_Click">
-                <Button.ToolTip>
-                    <ToolTip>
-                        <TextBlock Text="{DynamicResource RicercaEspressioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                    </ToolTip>
-                </Button.ToolTip>
-            </Button>
-        </Grid>
+            </Grid>
+            <Grid Grid.Row="1" Margin="0,12,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="tbEspressione" Grid.Column="0" ToolTipService.ShowDuration="10000"
+                     KeyUp="Espressione_KeyUp" Grid.ColumnSpan="2" Margin="0,0,32,0" 
+                     VerticalAlignment="Center" MinHeight="28" VerticalContentAlignment="Center">
+                    <TextBox.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource RicercaEspressioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </TextBox.ToolTip>
+                </TextBox>
+                <Button x:Name="pulAiutoEspressione" Grid.Column="1" Content="?" Width="26" Margin="6,0,0,0" Click="AiutoEspressione_Click">
+                    <Button.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource RicercaEspressioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+            </Grid>
 
-        <Expander x:Name="expWordPicker" Grid.Row="2" Header="{DynamicResource RicercaScegliParole}" Margin="0,8,0,0"
+            <Expander x:Name="expWordPicker" Grid.Row="2" Header="{DynamicResource RicercaScegliParole}" Margin="0,8,0,0"
                       Background="{DynamicResource ControlBackgroundBrush}" 
                       Foreground="{DynamicResource AppForegroundBrush}"
                     Expanded="ExpWordPicker_StateChanged" Collapsed="ExpWordPicker_StateChanged">
-            <Expander.ToolTip>
-                <ToolTip>
-                    <TextBlock Text="{DynamicResource RicercaScegliParoleAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                </ToolTip>
-            </Expander.ToolTip>
+                <Expander.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource RicercaScegliParoleAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </Expander.ToolTip>
 
-            <TabControl Margin="0,6,0,0" Height="350"
+                <TabControl Margin="0,6,0,0" Height="350"
                             Background="{DynamicResource ControlBackgroundBrush}" 
                             Foreground="{DynamicResource AppForegroundBrush}">
 
-                <!-- TAB 1: WORDS -->
-                <TabItem Header="{DynamicResource CreaChiaveTipoParole}" x:Name="tabParole">
-                    <Grid Margin="6">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                    <!-- TAB 1: WORDS -->
+                    <TabItem Header="{DynamicResource CreaChiaveTipoParole}" x:Name="tabParole">
+                        <Grid Margin="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                        <!-- Filter Box -->
-                        <TextBox x:Name="tbFiltroParole" Grid.Row="0" Margin="0,0,0,4" TextChanged="TbFiltroParole_TextChanged">
-                            <TextBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </TextBox.ToolTip>
-                        </TextBox>
+                            <!-- Filter Box -->
+                            <TextBox x:Name="tbFiltroParole" Grid.Row="0" Margin="0,0,0,4" TextChanged="TbFiltroParole_TextChanged">
+                                <TextBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </TextBox.ToolTip>
+                            </TextBox>
 
-                        <!-- Words List -->
-                        <ListBox x:Name="lbParole" Grid.Row="1"
+                            <!-- Words List -->
+                            <ListBox x:Name="lbParole" Grid.Row="1"
                                      SelectionChanged="LbParole_SelectionChanged"
                                      MouseDoubleClick="LbParole_MouseDoubleClick">
-                            <ListBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </ListBox.ToolTip>
-                        </ListBox>
+                                <ListBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </ListBox.ToolTip>
+                            </ListBox>
 
-                        <!-- Info Labels -->
-                        <TextBlock x:Name="lblOccorrenzeParola" Grid.Row="2" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
-                        <TextBlock x:Name="lblRadiceParola" Grid.Row="3" Text="{DynamicResource RicercaRadice}" Margin="0,0,0,4"/>
+                            <!-- Info Labels -->
+                            <TextBlock x:Name="lblOccorrenzeParola" Grid.Row="2" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
+                            <TextBlock x:Name="lblRadiceParola" Grid.Row="3" Text="{DynamicResource RicercaRadice}" Margin="0,0,0,4"/>
 
-                        <!-- Action Button -->
-                        <Button x:Name="btnAggiungiParola" Grid.Row="4" Content="{DynamicResource RicercaAggiungiParola}" Padding="10,0,10,0"
+                            <!-- Action Button -->
+                            <Button x:Name="btnAggiungiParola" Grid.Row="4" Content="{DynamicResource RicercaAggiungiParola}" Padding="10,0,10,0"
                                     IsEnabled="False" Click="BtnAggiungiParola_Click" HorizontalAlignment="Center">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                    </Grid>
-                </TabItem>
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+                        </Grid>
+                    </TabItem>
 
-                <!-- TAB 2: ROOTS -->
-                <TabItem Header="{DynamicResource CreaChiaveTipoRadici}" x:Name="tabRadici">
-                    <Grid Margin="6">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="6"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <!-- TAB 2: ROOTS -->
+                    <TabItem Header="{DynamicResource CreaChiaveTipoRadici}" x:Name="tabRadici">
+                        <Grid Margin="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                        <TextBox x:Name="tbFiltroRadici" Grid.Row="0" Grid.Column="0" Margin="0,0,0,4" TextChanged="TbFiltroRadici_TextChanged">
-                            <TextBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </TextBox.ToolTip>
-                        </TextBox>
+                            <TextBox x:Name="tbFiltroRadici" Grid.Row="0" Grid.Column="0" Margin="0,0,0,4" TextChanged="TbFiltroRadici_TextChanged">
+                                <TextBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </TextBox.ToolTip>
+                            </TextBox>
 
-                        <TextBox x:Name="tbFiltroParoleRadice" Grid.Row="0" Grid.Column="2" Margin="0,0,0,4" TextChanged="TbFiltroParoleRadice_TextChanged">
-                            <TextBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </TextBox.ToolTip>
-                        </TextBox>
+                            <TextBox x:Name="tbFiltroParoleRadice" Grid.Row="0" Grid.Column="2" Margin="0,0,0,4" TextChanged="TbFiltroParoleRadice_TextChanged">
+                                <TextBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleFiltroAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </TextBox.ToolTip>
+                            </TextBox>
 
-                        <ListBox x:Name="lbRadici" Grid.Row="1" Grid.Column="0"
+                            <ListBox x:Name="lbRadici" Grid.Row="1" Grid.Column="0"
                                         SelectionChanged="LbRadici_SelectionChanged"
                                         MouseDoubleClick="LbRadici_MouseDoubleClick">
-                            <ListBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleRadiciListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </ListBox.ToolTip>
-                        </ListBox>
+                                <ListBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleRadiciListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </ListBox.ToolTip>
+                            </ListBox>
 
-                        <ListBox x:Name="lbParoleRadice" Grid.Row="1" Grid.Column="2"
+                            <ListBox x:Name="lbParoleRadice" Grid.Row="1" Grid.Column="2"
                                         SelectionChanged="LbParoleRadice_SelectionChanged"
                                         MouseDoubleClick="LbParoleRadice_MouseDoubleClick">
-                            <ListBox.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </ListBox.ToolTip>
-                        </ListBox>
+                                <ListBox.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleListaAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </ListBox.ToolTip>
+                            </ListBox>
 
-                        <TextBlock x:Name="lblOccorrenzeRadice" Grid.Row="2" Grid.Column="0" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
-                        <TextBlock x:Name="lblOccorrenzeParolaRadice" Grid.Row="2" Grid.Column="2" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
-                        <TextBlock x:Name="lblParoleConRadiceHeader" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="{DynamicResource RicercaParoleConRadice}" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="lblOccorrenzeRadice" Grid.Row="2" Grid.Column="0" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
+                            <TextBlock x:Name="lblOccorrenzeParolaRadice" Grid.Row="2" Grid.Column="2" Text="{DynamicResource RicercaOccorrenze}" Margin="0,4,0,2"/>
+                            <TextBlock x:Name="lblParoleConRadiceHeader" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="{DynamicResource RicercaParoleConRadice}" Margin="0,0,0,4"/>
 
-                        <Button x:Name="btnAggiungiRadice" Grid.Row="4" Grid.Column="0" Content="{DynamicResource RicercaAggiungiRadice}" 
+                            <Button x:Name="btnAggiungiRadice" Grid.Row="4" Grid.Column="0" Content="{DynamicResource RicercaAggiungiRadice}" 
                                     IsEnabled="False" Click="BtnAggiungiRadice_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
-                        <Button x:Name="btnAggiungiParolaRadice" Grid.Row="4" Grid.Column="2" Content="{DynamicResource RicercaAggiungiParola}" 
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
+                            <Button x:Name="btnAggiungiParolaRadice" Grid.Row="4" Grid.Column="2" Content="{DynamicResource RicercaAggiungiParola}" 
                                     IsEnabled="False" Click="BtnAggiungiParolaRadice_Click">
-                            <Button.ToolTip>
-                                <ToolTip>
-                                    <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                                </ToolTip>
-                            </Button.ToolTip>
-                        </Button>
+                                <Button.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="{DynamicResource RicercaScegliParoleAggiungiAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                    </ToolTip>
+                                </Button.ToolTip>
+                            </Button>
 
-                    </Grid>
-                </TabItem>
-            </TabControl>
-        </Expander>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Expander>
 
-        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{DynamicResource RicercaVersione}" />
+            <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="{DynamicResource RicercaVersione}" />
 
-        <ComboBox x:Name="cbVersione" Grid.Row="4" Margin="0,8,0,0" ToolTipService.ShowDuration="10000" Background="{DynamicResource ControlBackgroundBrush}" SelectionChanged="Versione_SelectionChanged">
-            <ComboBox.ToolTip>
-                <ToolTip>
-                    <TextBlock Text="{DynamicResource RicercaTestiAiuto}"
+            <ComboBox x:Name="cbVersione" Grid.Row="4" Margin="0,8,0,0" ToolTipService.ShowDuration="10000" Background="{DynamicResource ControlBackgroundBrush}" SelectionChanged="Versione_SelectionChanged">
+                <ComboBox.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource RicercaTestiAiuto}"
                        TextWrapping="Wrap"
                        MaxWidth="300"/>
-                </ToolTip>
-            </ComboBox.ToolTip>
-        </ComboBox>
+                    </ToolTip>
+                </ComboBox.ToolTip>
+            </ComboBox>
 
-        <GroupBox x:Name="GbBrano" Grid.Row="5" Header="{DynamicResource RicercaBranoTitolo}" Margin="0,12,0,0" Padding="12" ToolTipService.ShowDuration="10000">
-            <GroupBox.ToolTip>
-                <ToolTip>
-                    <TextBlock Text="{DynamicResource RicercaBranoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
-                </ToolTip>
-            </GroupBox.ToolTip>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="10"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <GroupBox x:Name="GbBrano" Grid.Row="5" Header="{DynamicResource RicercaBranoTitolo}" Margin="0,12,0,0" Padding="12" ToolTipService.ShowDuration="10000">
+                <GroupBox.ToolTip>
+                    <ToolTip>
+                        <TextBlock Text="{DynamicResource RicercaBranoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                    </ToolTip>
+                </GroupBox.ToolTip>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="10"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <RadioButton x:Name="rbSezione" Grid.Row="0" Grid.Column="0"
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <RadioButton x:Name="rbSezione" Grid.Row="0" Grid.Column="0"
                          Content="{DynamicResource RicercaBranoSezione}"
                          GroupName="BranoTipo"
                          IsChecked="True"
                          VerticalAlignment="Center"/>
 
-                <ComboBox x:Name="cbSezione" Width="180" Grid.Row="0" Grid.Column="2"
+                    <ComboBox x:Name="cbSezione" Width="180" Grid.Row="0" Grid.Column="2"
                       VerticalAlignment="Center"
                       SelectedIndex="0"
                       IsEnabled="{Binding IsChecked, ElementName=rbSezione}">
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoTutta}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoAT}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoNT}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoPenteuco}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoStorici}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoScritti}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoProfeti}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoVangeli}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoVangeliAtti}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoLettere}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoLetterePaolo}"/>
-                    <ComboBoxItem Content="{DynamicResource RicercaBranoLettereAltri}"/>
-                </ComboBox>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoTutta}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoAT}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoNT}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoPenteuco}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoStorici}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoScritti}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoProfeti}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoVangeli}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoVangeliAtti}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoLettere}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoLetterePaolo}"/>
+                        <ComboBoxItem Content="{DynamicResource RicercaBranoLettereAltri}"/>
+                        <ComboBox.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="{DynamicResource RicercaBranoSezioneAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                            </ToolTip>
+                        </ComboBox.ToolTip>
+                    </ComboBox>
 
-                <RadioButton x:Name="rbBrano" Grid.Row="2" Grid.Column="0"
+                    <RadioButton x:Name="rbSegnalibri" Grid.Row="2" Grid.Column="0"
+                         Content="{DynamicResource RicercaBranoSegnalibri}"
+                         GroupName="BranoTipo"
+                         VerticalAlignment="Center"/>
+
+                    <Grid Grid.Row="2" Grid.Column="2" VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <ComboBox x:Name="cbSegnalibri" Grid.Column="0" MinWidth="148"
+                              VerticalAlignment="Center"
+                              IsEnabled="{Binding IsChecked, ElementName=rbSegnalibri}">
+                            <ComboBox.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="{DynamicResource RicercaBranoSegnalibriAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                </ToolTip>
+                            </ComboBox.ToolTip>
+                        </ComboBox>
+
+                        <Button x:Name="btnNuovoSegnalibro" Grid.Column="2"
+                            Width="26" Height="26" Padding="0"
+                            VerticalAlignment="Center"
+                            Click="BtnNuovoSegnalibro_Click"
+                            IsEnabled="{Binding IsChecked, ElementName=rbSegnalibri}">
+                            <Button.ToolTip>
+                                <ToolTip>
+                                    <TextBlock Text="{DynamicResource RicercaBranoSegnalibriNuovoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                            <Path Data="M 6,1 L 6,11 M 1,6 L 11,6"
+                              Stroke="{DynamicResource AppForegroundBrush}"
+                              StrokeThickness="1.8"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="12" Height="12"
+                              Stretch="None"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
+
+                    <RadioButton x:Name="rbBrano" Grid.Row="4" Grid.Column="0"
                          Content="{DynamicResource RicercaBranoBrano}"
                          GroupName="BranoTipo"
                          VerticalAlignment="Center"/>
 
-                <TextBox x:Name="tbBrano" Width="180" Grid.Row="2" Grid.Column="2"
-                     VerticalAlignment="Center"
-                     IsEnabled="{Binding IsChecked, ElementName=rbBrano}"/>
-            </Grid>
-        </GroupBox>
+                    <TextBox x:Name="tbBrano" Grid.Row="4" Grid.Column="2"
+                     VerticalAlignment="Center" MinHeight="28" VerticalContentAlignment="Center"
+                     IsEnabled="{Binding IsChecked, ElementName=rbBrano}">
+                        <TextBox.ToolTip>
+                            <ToolTip>
+                                <TextBlock Text="{DynamicResource RicercaBranoBranoAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                            </ToolTip>
+                        </TextBox.ToolTip>
+                    </TextBox>
+                </Grid>
+            </GroupBox>
 
-        <Button x:Name="btnRicerca" Grid.Row="6" Margin="0,14,0,0" IsDefault="True" Padding="10,8" Content="{DynamicResource RicercaRicerca}" Click="Generate_Click" HorizontalAlignment="Right" />
-    </Grid>
+            <Grid Grid.Row="6" Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <CheckBox x:Name="chkSalvaInSegnalibri" Grid.Column="0"
+                      Content="{DynamicResource RicercaSalvaInSegnalibri}"
+                      VerticalAlignment="Center"
+                      VerticalContentAlignment="Center">
+                    <CheckBox.ToolTip>
+                        <ToolTip>
+                            <TextBlock Text="{DynamicResource RicercaSalvaInSegnalibriAiuto}" TextWrapping="Wrap" MaxWidth="300"/>
+                        </ToolTip>
+                    </CheckBox.ToolTip>
+
+                </CheckBox>
+
+                <Button x:Name="btnRicerca" Grid.Column="2" IsDefault="True" Padding="10,8"
+                    Content="{DynamicResource RicercaRicerca}" Click="Generate_Click" />
+            </Grid>
+        </Grid>
+
+    </ScrollViewer>
 </UserControl>

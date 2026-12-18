@@ -60,8 +60,14 @@ public class LocalizationManager
                 case "tool.branisimili":
                     anchorable.Title = (string)(Application.Current.TryFindResource("BraniSimiliTitolo") ?? "Similar Passages");
                     break;
+                case "tool.informazioni":
+                    anchorable.Title = (string)(Application.Current.TryFindResource("RaccogliInformazioniTitolo") ?? "Collect Information");
+                    break;
                 case "tool.converter":
                     anchorable.Title = (string)(Application.Current.TryFindResource("MisureTitolo") ?? "Measures Converter");
+                    break;
+                case "tool.segnalibri":
+                    anchorable.Title = (string)(Application.Current.TryFindResource("SegnalibriModificaTitolo") ?? "Bookmarks");
                     break;
             }
         }

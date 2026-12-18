@@ -49,7 +49,7 @@
 
         <TextBlock x:Name="labBrano" Grid.Row="2" Margin="0,8,0,0" Text="{DynamicResource CreaChiaveRiferimento}" />
 
-        <TextBox x:Name="tbBrano" Grid.Row="3" Margin="0,12,0,0" ToolTipService.ShowDuration="10000">
+        <TextBox x:Name="tbBrano" Grid.Row="3" Margin="0,12,0,0" MinHeight="28" VerticalContentAlignment="Center" ToolTipService.ShowDuration="10000">
             <TextBox.ToolTip>
                 <ToolTip>
                     <TextBlock Text="{DynamicResource CreaChiaveRiferimentoAiuto}"

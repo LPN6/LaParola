@@ -112,6 +112,24 @@ namespace LaParola.Services
             return s;
         }
 
+        public static void PulisciRisorse()
+        {
+            try
+            {
+                // Stop any active UI timers
+                timerEvidenziazione?.Stop();
+                timerEvidenziazione = null;
+
+                // Explicitly dispose the unmanaged SAPI synthesizer 
+                // This instantly releases native threads and eliminates the 5-second exit hang.
+                sintetizzatore?.Dispose();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Errore pulizia sintetizzatore: {ex.Message}");
+            }
+        }
+
         private static void ImpostaLingua(string lingua)
         {
             if (string.IsNullOrEmpty(lingua))

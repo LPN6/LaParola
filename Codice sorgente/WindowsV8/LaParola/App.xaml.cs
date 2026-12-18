@@ -52,4 +52,12 @@ public partial class App : Application
 
         await MessageService.CheckForNewMessagesAsync();
     }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // Clean up static unmanaged speech resources before the CLR shuts down
+        LettoreVoce.PulisciRisorse();
+
+        base.OnExit(e);
+    }
 }

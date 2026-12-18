@@ -31,6 +31,15 @@ Puoi usare il comando <i>Aggiungi e aggiorna testi</i> del menu Strumenti per in
 
 <h2>Caratteristiche</h2>
 
+<h3>Versione 8.0.9</h3>
+<ul>
+<li><i>Segnalibri:</i> puoi usare segnalibri veloci, creare gruppi di segnalibri, e scaricare gruppi gi&agrave; creati.</li>
+<li><i>Brani paralleli:</i> scarica e installa gruppi di brani paralleli per confrontarli in una finestra.</li>
+<li><i>Raccogli informazioni:</i> digita una parola o un riferimento per trovare tutte le informazioni sulla parola o sul riferimento nei testi installati.</li>
+<li><i>Ricerca:</i> cercare un'espressione in una lista di brani (salvati come segnalibri) e salvare i risultati in un gruppo di segnalibri.</li>
+<li><i>Mostra brano:</i> un'opzione per visualizzare anche le definizioni delle parole nel brano.</li>
+</ul>
+
 <h3>Versione 8.0.8</h3>
 <ul>
 <li><i>Brani simili:</i> trova i versetti o capitoli che contengono parole simili a qualsiasi brano.</li>

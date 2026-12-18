@@ -125,6 +125,18 @@ public partial class EditorDocumentView : UserControl, IFlowDocumentHost, INotif
                 ZoomIn(Editor, e.Delta > 0);
             }
         };
+
+        this.Unloaded += EditorDocumentView_Unloaded;
+    }
+
+    private void EditorDocumentView_Unloaded(object sender, RoutedEventArgs e)
+    {
+        // 1. Immediately stop any active speech synthesis
+        StoppaSintesiVocale();
+
+        // 2. Unhook event handlers to prevent weak-reference/garbage collection lags
+        Editor.TextChanged -= Editor_TextChanged;
+        PreviewMouseLeftButtonDown -= Editor_PreviewMouseLeftButtonDown;
     }
 
     private DateTime _lastZoomTime = DateTime.MinValue;

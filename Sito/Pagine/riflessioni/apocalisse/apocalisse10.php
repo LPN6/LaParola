@@ -67,7 +67,7 @@ Testimoniare nonostante l'amarezza dell'opposizione, perch&eacute; abbiamo sicur
 <b>9-10</b> L'angelo gli ha detto che il libro sarebbe stato dolce in bocca ma amaro alle viscere - e cos&igrave; era [come Ezech 2:8-3:3 (ma non amaro); dolce perch&eacute; la Parola di Dio (Salmo 119:103; Ger 15:16) o perch&eacute; in mezzo al giudizio c'&egrave; anche soccorso oppure salvezza] -<br />
 <b>11</b> e che doveva profetizzare ancora su molti popoli [come Ezechiele alla casa ribelle di Israele, sono parole di giudizio - ecco perch&eacute; amaro (oppure per la persecuzione della chiesa descritta in Ap 11)].
 </p><p>
-<b>1</b> Giovanni &egrave; stato comandato di murare il tempio e l'altare [in Ezech 40-42, il profeta guarda mentre il tempio &egrave; misurato], e di contrare gli adoratori [per fare s&igrave; che ci siano tutti - simile ai sigilli dei credenti in Ap 7:1-8],<br />
+<b>1</b> Giovanni &egrave; stato comandato di misurare il tempio e l'altare [in Ezech 40-42, il profeta guarda mentre il tempio &egrave; misurato], e di contrare gli adoratori [per fare s&igrave; che ci siano tutti - simile ai sigilli dei credenti in Ap 7:1-8],<br />
 <b>2</b> ma non il cortile esterno [dei gentili; la chiesa nel suo aspetto visibile, che sar&agrave; perseguitato dal mondo?] che era dato alle nazioni da calpestare per 42 mesi [3,5 anni; anche Ap 11:3; 12:6,14; 13:5; un periodo incompleto (la met&agrave; di 7 anni) e il periodo di tempo di Antochio Epifanio; = i tempi delle nazioni in Lu 21:24].
 </p>
 <?

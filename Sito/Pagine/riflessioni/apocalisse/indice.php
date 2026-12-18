@@ -10,4 +10,5 @@
 <li><?if ($n<>7) echo "<a href=\"apocalisse07.php\">";?>Sigillati contro i sigilli (Apocalisse 7)<?if ($n<>7) echo "</a>";?></li>
 <li><?if ($n<>8) echo "<a href=\"apocalisse08.php\">";?>Le forze del male (Apocalisse 8-9)<?if ($n<>8) echo "</a>";?></li>
 <li><?if ($n<>9) echo "<a href=\"apocalisse10.php\">";?>Il mistero e la testimonianza (Apocalisse 10)<?if ($n<>9) echo "</a>";?></li>
+<li><?if ($n<>10) echo "<a href=\"apocalisse11.php\">";?>Il regno e la testimonianza (Apocalisse 11)<?if ($n<>10) echo "</a>";?></li>
 </ol>

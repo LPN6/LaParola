@@ -341,7 +341,6 @@ namespace LaParola.ToolViews
                 ordine,
                 numeroMinimo,
                 conRiferimenti,
-                limiteProgresso,
                 statusMsg,
                 status
             ));
@@ -358,6 +357,9 @@ namespace LaParola.ToolViews
             RtfColorTransformer.ApplyThemeToDocument(doc, true, fg, true);
 
             App.DockingHost.SendFlowDocumentToActiveEditor(doc, titoloFinestra, versione);
+
+            status.Update((string)(Application.Current.TryFindResource("CreaChiaveCreata") ?? "Concordance created"), 100.0);
+            await Task.Delay(5000); // lasciare il messaggio, poi scompare dopo 5 secondi
         }
 
         private static string CreaTestoDiChiave(
@@ -369,148 +371,180 @@ namespace LaParola.ToolViews
             int ordine,
             int numeroMinimo,
             bool conRiferimenti,
-            int limiteProgresso,
             string statusMsg,
             StatusTask status)
         {
             Riferimento branoDaMostrare = MainWindow.Testi.ConvertiRiferimento(brano);
-            StringBuilder testo = new(MainWindow.Testi.RtfIntestazione());
+            StringBuilder testo = new(32768);
+            testo.Append(MainWindow.Testi.RtfIntestazione());
+            int limiteProgresso, passoStato;
+            int nPassi = 25;
 
             if (diParole)
             {
-                int nParole = MainWindow.Testi.Parole(versione).Length;
-                string[] parole = new string[nParole];
-                Array.Copy(MainWindow.Testi.Parole(versione), parole, nParole);
+                string[] parole = MainWindow.Testi.Parole(versione);
+                int nParole = parole.Length;
 
+                HashSet<string>? excludedWords = null;
                 if (nonRadiciComuni)
                 {
+                    excludedWords = new HashSet<string>(StringComparer.Ordinal);
                     foreach (string radiceComune in radiciComuniSet)
                     {
                         Collection<string> paroleDiRadice = MainWindow.Testi.ParoleDiRadice(radiceComune, versione);
-                        foreach (string parolaDiRadice in paroleDiRadice)
+                        foreach (string parola in paroleDiRadice)
                         {
-                            int idx = Array.IndexOf(parole, parolaDiRadice);
-                            if (idx >= 0)
-                                parole[idx] = "";
+                            excludedWords.Add(parola);
                         }
                     }
                 }
 
+                // Filter valid words upfront so we never search excluded or empty entries
+                List<string> paroleValide = new(nParole);
+                for (int i = 0; i < nParole; i++)
+                {
+                    string p = parole[i];
+                    if (!string.IsNullOrEmpty(p) && (excludedWords == null || !excludedWords.Contains(p)))
+                    {
+                        paroleValide.Add(p);
+                    }
+                }
+                int nParoleValide = paroleValide.Count;
+                limiteProgresso = (ordine != 0) ? nParoleValide * 2 : nParoleValide;
+                passoStato = Math.Max(1, limiteProgresso / nPassi); // Update progress every 100/nPassi % or at least every 1 item
+
                 if (ordine == 1)
                 {
-                    ParolaApparenze[] paroleEApparenze = new ParolaApparenze[nParole];
-                    string[] numeroApparenze = new string[nParole];
-                    for (int i = 0; i < nParole; ++i)
+                    ParolaApparenze[] paroleEApparenze = new ParolaApparenze[nParoleValide];
+                    for (int i = 0; i < nParoleValide; ++i)
                     {
-                        paroleEApparenze[i].Parola = parole[i];
-                        paroleEApparenze[i].Apparenze = MainWindow.Testi.RicercaParolaInBrano(parole[i], branoDaMostrare, versione);
-                        numeroApparenze[i] = "0000000" + (9999999 - paroleEApparenze[i].Apparenze.Count).ToString(CultureInfo.InvariantCulture);
-                        numeroApparenze[i] = numeroApparenze[i][^7..] + parole[i];
-
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
+                        paroleEApparenze[i].Parola = paroleValide[i];
+                        paroleEApparenze[i].Apparenze = MainWindow.Testi.RicercaParolaInBrano(paroleValide[i], branoDaMostrare, versione);
+                        if (i % passoStato == 0)
+                            status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
-                    Array.Sort(numeroApparenze, paroleEApparenze);
-                    for (int i = 0; i < nParole; ++i)
+
+                    Array.Sort(paroleEApparenze, (a, b) => b.Apparenze.Count.CompareTo(a.Apparenze.Count));
+
+                    for (int i = 0; i < nParoleValide; ++i)
                     {
                         testo.Append(RigaDiChiave(paroleEApparenze[i].Parola, paroleEApparenze[i].Apparenze, numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)(nParole + i) / limiteProgresso * 100.0);
+                        if (i % passoStato == 0) // Update progress every passoStato items to reduce UI overhead
+                            status.Update(statusMsg, (double)(nParoleValide + i) / limiteProgresso * 100.0);
                     }
                 }
                 else if (ordine == 2)
                 {
-                    Riferimento[] apparenze = new Riferimento[nParole];
-                    for (int i = 0; i < nParole; ++i)
+                    ParolaApparenze[] items = new ParolaApparenze[nParoleValide];
+                    for (int i = 0; i < nParoleValide; ++i)
                     {
-                        apparenze[i] = MainWindow.Testi.RicercaParolaInBrano(parole[i], branoDaMostrare, versione);
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
+                        items[i].Parola = paroleValide[i];
+                        items[i].Apparenze = MainWindow.Testi.RicercaParolaInBrano(paroleValide[i], branoDaMostrare, versione);
+                        if (i % passoStato == 0)
+                            status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
-                    Array.Sort(apparenze, parole, new Riferimento());
-                    for (int i = 0; i < nParole; ++i)
+                    Array.Sort(items, 0, nParoleValide, Comparer<ParolaApparenze>.Create((x, y) => new Riferimento().Compare(x.Apparenze, y.Apparenze)));
+
+                    for (int i = 0; i < nParoleValide; ++i)
                     {
-                        testo.Append(RigaDiChiave(parole[i], apparenze[i], numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)(nParole + i) / limiteProgresso * 100.0);
+                        testo.Append(RigaDiChiave(items[i].Parola, items[i].Apparenze, numeroMinimo, conRiferimenti));
+                        if (i % passoStato == 0)
+                            status.Update(statusMsg, (double)(nParoleValide + i) / limiteProgresso * 100.0);
                     }
                 }
                 else // Alfabetico
                 {
-                    for (int i = 0; i < nParole; ++i)
+                    for (int i = 0; i < nParoleValide; ++i)
                     {
-                        Riferimento apparenze = MainWindow.Testi.RicercaParolaInBrano(parole[i], branoDaMostrare, versione);
-                        testo.Append(RigaDiChiave(parole[i], apparenze, numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
+                        Riferimento apparenze = MainWindow.Testi.RicercaParolaInBrano(paroleValide[i], branoDaMostrare, versione);
+                        testo.Append(RigaDiChiave(paroleValide[i], apparenze, numeroMinimo, conRiferimenti));
+                        if (i % passoStato == 0)
+                            status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
                 }
                 testo.Append('}');
             }
             else // Radici
             {
-                int nRadici = MainWindow.Testi.Radici(versione).Length;
-                string[] radici = new string[nRadici];
-                Array.Copy(MainWindow.Testi.Radici(versione), radici, nRadici);
+                string[] radici = MainWindow.Testi.Radici(versione);
+                int nRadici = radici.Length;
 
-                if (nonRadiciComuni)
+                HashSet<string>? radiciEscluse = nonRadiciComuni ? new HashSet<string>(radiciComuniSet, StringComparer.Ordinal) : null;
+
+                List<string> radiciValide = new(nRadici);
+                int primaRadiceDaRicercare = (radici.Length > 0 && radici[0] == "*" ? 1 : 0);
+
+                if (primaRadiceDaRicercare == 1)
                 {
-                    foreach (string radiceComune in radiciComuniSet)
-                    {
-                        int idx = Array.IndexOf(radici, radiceComune);
-                        if (idx >= 0)
-                            radici[idx] = "";
-                    }
+                    radiciValide.Add("*");
                 }
 
-                int primaRadiceDaRicercare = (radici[0] == "*" ? 1 : 0);
+                for (int i = primaRadiceDaRicercare; i < nRadici; ++i)
+                {
+                    string r = radici[i];
+                    if (!string.IsNullOrEmpty(r) && (radiciEscluse == null || !radiciEscluse.Contains(r)))
+                    {
+                        radiciValide.Add(r);
+                    }
+                }
+                int nRadiciValide = radiciValide.Count;
+                limiteProgresso = (ordine != 0) ? nRadiciValide * 2 : nRadiciValide;
+                passoStato = Math.Max(1, limiteProgresso / nPassi); // Update progress every 100/nPassi % or at least every 1 item
 
                 if (ordine == 1)
                 {
-                    ParolaApparenze[] radiciEApparenze = new ParolaApparenze[nRadici];
-                    string[] numeroApparenze = new string[nRadici];
-                    if (primaRadiceDaRicercare == 1)
+                    ParolaApparenze[] items = new ParolaApparenze[nRadiciValide];
+                    for (int i = 0; i < nRadiciValide; ++i)
                     {
-                        radiciEApparenze[0].Parola = "*";
-                        radiciEApparenze[0].Apparenze = new Riferimento();
-                        numeroApparenze[0] = "9999999*";
+                        items[i].Parola = radiciValide[i];
+                        items[i].Apparenze = (radiciValide[i] == "*")
+                            ? new Riferimento()
+                            : MainWindow.Testi.RicercaRadiceInBrano(radiciValide[i], branoDaMostrare, versione);
+                        if (i % passoStato == 0)
+                            status?.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
-                    for (int i = primaRadiceDaRicercare; i < nRadici; ++i)
-                    {
-                        radiciEApparenze[i].Parola = radici[i];
-                        radiciEApparenze[i].Apparenze = MainWindow.Testi.RicercaRadiceInBrano(radici[i], branoDaMostrare, versione);
-                        numeroApparenze[i] = "0000000" + (9999999 - radiciEApparenze[i].Apparenze.Count).ToString(CultureInfo.InvariantCulture);
-                        numeroApparenze[i] = numeroApparenze[i][^7..] + radici[i];
 
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
-                    }
-                    Array.Sort(numeroApparenze, radiciEApparenze);
-                    for (int i = 0; i < nRadici; ++i)
+                    Array.Sort(items, (a, b) => b.Apparenze.Count.CompareTo(a.Apparenze.Count));
+
+                    for (int i = 0; i < nRadiciValide; ++i)
                     {
-                        testo.Append(RigaDiChiave(radiciEApparenze[i].Parola, radiciEApparenze[i].Apparenze, numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)(nRadici + i) / limiteProgresso * 100.0);
+                        testo.Append(RigaDiChiave(items[i].Parola, items[i].Apparenze, numeroMinimo, conRiferimenti));
+                        if (i % passoStato == 0)
+                            status?.Update(statusMsg, (double)(nRadiciValide + i) / limiteProgresso * 100.0);
                     }
                 }
                 else if (ordine == 2)
                 {
-                    Riferimento[] apparenze = new Riferimento[nRadici];
-                    if (primaRadiceDaRicercare == 1)
-                        apparenze[0] = new Riferimento();
-
-                    for (int i = primaRadiceDaRicercare; i < nRadici; ++i)
+                    ParolaApparenze[] items = new ParolaApparenze[nRadiciValide];
+                    for (int i = 0; i < nRadiciValide; ++i)
                     {
-                        apparenze[i] = MainWindow.Testi.RicercaRadiceInBrano(radici[i], branoDaMostrare, versione);
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
+                        items[i].Parola = radiciValide[i];
+                        items[i].Apparenze = (radiciValide[i] == "*")
+                            ? new Riferimento()
+                            : MainWindow.Testi.RicercaRadiceInBrano(radiciValide[i], branoDaMostrare, versione);
+                        if (i % passoStato == 0)
+                            status?.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
-                    Array.Sort(apparenze, radici, new Riferimento());
-                    for (int i = 0; i < nRadici; ++i)
+
+                    Array.Sort(items, 0, nRadiciValide, Comparer<ParolaApparenze>.Create((x, y) => new Riferimento().Compare(x.Apparenze, y.Apparenze)));
+
+                    for (int i = 0; i < nRadiciValide; ++i)
                     {
-                        testo.Append(RigaDiChiave(radici[i], apparenze[i], numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)(nRadici + i) / limiteProgresso * 100.0);
+                        testo.Append(RigaDiChiave(items[i].Parola, items[i].Apparenze, numeroMinimo, conRiferimenti));
+                        if (i % passoStato == 0)
+                            status?.Update(statusMsg, (double)(nRadiciValide + i) / limiteProgresso * 100.0);
                     }
                 }
                 else // Alfabetico
                 {
-                    for (int i = primaRadiceDaRicercare; i < nRadici; ++i)
+                    for (int i = 0; i < nRadiciValide; ++i)
                     {
-                        Riferimento apparenze = MainWindow.Testi.RicercaRadiceInBrano(radici[i], branoDaMostrare, versione);
-                        testo.Append(RigaDiChiave(radici[i], apparenze, numeroMinimo, conRiferimenti));
-                        status.Update(statusMsg, (double)i / limiteProgresso * 100.0);
+                        Riferimento apparenze = (radiciValide[i] == "*")
+                            ? new Riferimento()
+                            : MainWindow.Testi.RicercaRadiceInBrano(radiciValide[i], branoDaMostrare, versione);
+                        testo.Append(RigaDiChiave(radiciValide[i], apparenze, numeroMinimo, conRiferimenti));
+                        if (i % passoStato == 0) // Update progress every passoStato items to reduce UI overhead
+                            status?.Update(statusMsg, (double)i / limiteProgresso * 100.0);
                     }
                 }
                 testo.Append('}');
@@ -550,11 +584,13 @@ namespace LaParola.ToolViews
                 riga.Append(": ").Append(apparenze.Count.ToString(CultureInfo.CurrentCulture));
             }
 
-            string rigaStringa = riga.ToString();
-            if (rigaStringa.EndsWith(", "))
-                rigaStringa = rigaStringa[..^2];
+            if (conRiferimenti && riga.Length >= 2 && riga[^1] == ' ' && riga[^2] == ',')
+            {
+                riga.Length -= 2;
+            }
 
-            return rigaStringa + @"\par ";
+            riga.Append(@"\par ");
+            return riga.ToString();
         }
     }
 }
